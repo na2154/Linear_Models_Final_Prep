@@ -1265,7 +1265,6 @@ const SECTIONS = [
   {id:"cards", label:"Flashcards"},
   {id:"exams", label:"Practice Exams"},
   {id:"general", label:"General Knowledge"},
-  {id:"weak", label:"Weakness Review"},
   {id:"podcasts", label:"Podcasts"}
 ];
 let currentSection = "dashboard";
@@ -1274,7 +1273,7 @@ function nav(id, arg){
   document.querySelectorAll(".nav-btn[data-sec]").forEach(b=>b.classList.toggle("active", b.dataset.sec===id));
   const m = $("#main"); m.innerHTML = "";
   ({dashboard:renderDashboard, notes:renderNotes, cards:renderCards, exams:renderExams,
-    general:renderGeneral, weak:renderWeak, podcasts:renderPodcasts}[id])(m, arg);
+    general:renderGeneral, podcasts:renderPodcasts}[id])(m, arg);
   window.scrollTo(0,0);
 }
 
@@ -1283,13 +1282,6 @@ function masteryStats(){
   let known=0, struggling=0, seen=0;
   CARDS.forEach(c=>{ const st=S.cards[c.id]; if(st){ if(st.seen) seen++; if(st.known) known++; else if(st.miss>0) struggling++; } });
   return {known, struggling, seen, total:CARDS.length};
-}
-function chapterWeakness(){
-  // aggregate per-chapter accuracy over all attempts
-  const agg={};
-  S.attempts.forEach(a=>{ for(const ch in (a.byCh||{})){ agg[ch]=agg[ch]||{right:0,total:0}; agg[ch].right+=a.byCh[ch].right; agg[ch].total+=a.byCh[ch].total; } });
-  return Object.keys(agg).map(ch=>({ch, pct: Math.round(100*agg[ch].right/agg[ch].total), n:agg[ch].total}))
-    .filter(x=>x.n>=2).sort((a,b)=>a.pct-b.pct);
 }
 function renderDashboard(m){
   m.append(el("h1",{}, "Study Overview"));
@@ -1335,22 +1327,6 @@ function renderDashboard(m){
   pc.append(el("p",{class:"sub"},"Bars = flashcard mastery per chapter; (read) = notes marked read. Click a row to open that chapter."));
   m.append(pc);
 
-  // weaknesses
-  const weak = chapterWeakness();
-  const wc = el("div",{class:"card"});
-  wc.append(el("h2",{},"Where you're struggling"));
-  if(!weak.length && !ms.struggling){ wc.append(el("p",{class:"sub"},"No exam data yet. Take a mock or general-knowledge exam and this panel will rank your weakest topics.")); }
-  else{
-    if(weak.length){
-      const row = el("div",{class:"pill-row"});
-      weak.slice(0,6).forEach(w=> row.append(el("span",{class:"chip "+(w.pct<60?"hard":"medium")},`${esc(CH_SHORT[w.ch]||w.ch)} · ${w.pct}%`)));
-      wc.append(row);
-    }
-    if(ms.struggling) wc.append(el("p",{class:"sub"},`${ms.struggling} flashcard(s) marked “still struggling”.`));
-    const b = el("button",{class:"btn"},"Open Weakness Review"); b.onclick=()=>nav("weak"); wc.append(b);
-  }
-  m.append(wc);
-
   // quick start
   const qs = el("div",{class:"card"});
   qs.append(el("h2",{},"Suggested session plan (80-minute exam prep)"));
@@ -1358,8 +1334,7 @@ function renderDashboard(m){
   <li><b>Short on time?</b> Filter flashcards to <i>Priority / Must know</i> and clear those first.</li>
   <li>Skim each chapter's notes, then immediately do its flashcards.</li>
   <li>Take the three mock exams in <b>exam mode</b>, timed (~35–40 min each is generous; the real final is 80 min total).</li>
-  <li>Run the General Knowledge exam repeatedly — it draws a fresh 30 questions each time from a ${BANK.length}-question bank.</li>
-  <li>Finish every session in <b>Weakness Review</b>.</li></ul>`));
+  <li>Run the General Knowledge exam repeatedly — it draws a fresh 30 questions each time from a ${BANK.length}-question bank.</li></ul>`));
   m.append(qs);
 }
 function statCard(stat,label,pct,good){
@@ -1783,41 +1758,6 @@ function renderGeneral(m, arg){
   c2.append(tb);
   c2.append(el("p",{class:"sub"},"After submission you get your score, per-chapter breakdown, explanations for every question, and suggested flashcards for what you missed."));
   m.append(c2);
-}
-
-/* ---------- weakness review ---------- */
-function renderWeak(m){
-  m.append(el("h1",{},"Weakness Review"));
-  m.append(el("p",{class:"sub"},"Prioritizes what you've missed: exam questions you got wrong and flashcards marked “still struggling”."));
-  // missed questions
-  const wrongIds = Object.keys(S.wrongQ).sort((a,b)=>S.wrongQ[b]-S.wrongQ[a]);
-  const allQ = {}; BANK.forEach(q=>allQ[q.id]=q); MOCK_EXAMS.forEach(e=>e.questions.forEach(q=>allQ[q.id]=q));
-  const missed = wrongIds.map(id=>allQ[id]).filter(Boolean);
-  const mq = el("div",{class:"card"});
-  mq.append(el("h2",{},`Missed exam questions (${missed.length})`));
-  if(!missed.length) mq.append(el("p",{class:"sub"},"Nothing here yet — questions you miss in mock or general-knowledge exams accumulate here for re-drill."));
-  else{
-    const b = el("button",{class:"btn"},`Re-drill ${Math.min(missed.length,30)} missed questions (study mode)`);
-    b.onclick=()=>{
-      const qs = shuffled(missed).slice(0,30).map(q=>{ const c=Object.assign({},q); if(q.type!=="tf"&&q.type!=="short") c._opts=shuffled(q.opts.map((t,i)=>({t,i}))); return c; });
-      startExam("general","Weakness Re-drill", qs, "study");
-    };
-    mq.append(b);
-    const clear = el("button",{class:"btn subtle"},"Clear missed-question history");
-    clear.onclick=()=>{ if(confirm("Clear the record of missed questions?")){ S.wrongQ={}; save(); nav("weak"); } };
-    mq.append(clear);
-    const pr = el("div",{class:"pill-row",style:"margin-top:10px"});
-    missed.slice(0,10).forEach(q=>pr.append(el("span",{class:"chip"},`${esc(CH_SHORT[q.ch]||q.ch)}: ${esc(q.concept||q.id)} ×${S.wrongQ[q.id]}`)));
-    mq.append(pr);
-  }
-  m.append(mq);
-  // struggling cards
-  const strugCards = CARDS.filter(c=>{ const st=S.cards[c.id]; return st && !st.known && st.miss>0; });
-  const sc = el("div",{class:"card"});
-  sc.append(el("h2",{},`Struggling flashcards (${strugCards.length})`));
-  if(!strugCards.length) sc.append(el("p",{class:"sub"},"None marked yet. While reviewing flashcards, press “Still struggling” and they'll collect here."));
-  else{ const b=el("button",{class:"btn"},"Review struggling cards"); b.onclick=()=>nav("cards",{status:"struggling"}); sc.append(b); }
-  m.append(sc);
 }
 
 /* ---------- podcasts ---------- */
