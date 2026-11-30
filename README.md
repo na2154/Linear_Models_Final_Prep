@@ -1,8 +1,8 @@
-# 💜 Applied Linear Models — Final Prep
+# Applied Linear Models — Final Prep
 
 An interactive study site for the Applied Linear Models final: concept reviews, flashcards, practice exams, and podcast episodes covering Chapters 1–13.
 
-**🔗 Live site:** https://na2154.github.io/Linear_Models_Final_Prep/
+**Live site:** https://na2154.github.io/Linear_Models_Final_Prep/
 
 ## What's inside
 - **Concept reviews** for each chapter, focused on intuition over formulas

@@ -38,7 +38,6 @@ a{color:var(--accent)}
 .nav-btn:hover{background:var(--chip);transform:translateX(3px)}
 .nav-btn.active{background:var(--accent-soft);color:var(--accent);font-weight:700;border-color:var(--bd);box-shadow:3px 3px 0 var(--gold);transform:rotate(-1deg)}
 .nav-btn.active:hover{transform:rotate(-1deg) translateX(2px)}
-.nav-ic{width:20px;text-align:center}
 .main{flex:1;min-width:0;padding:22px clamp(16px,3vw,36px);max-width:1080px}
 .topbar{display:none}
 h1{font-size:24px;margin:4px 0 4px}
@@ -1261,13 +1260,13 @@ function pctClass(p){ return p>=80?"good":(p>=55?"mid":"low"); }
 
 /* ---------- navigation ---------- */
 const SECTIONS = [
-  {id:"dashboard", label:"Dashboard", ic:"⌂"},
-  {id:"notes", label:"Chapter Notes", ic:"📖"},
-  {id:"cards", label:"Flashcards", ic:"🃏"},
-  {id:"exams", label:"Practice Exams", ic:"📝"},
-  {id:"general", label:"General Knowledge", ic:"🎲"},
-  {id:"weak", label:"Weakness Review", ic:"🎯"},
-  {id:"podcasts", label:"Podcasts", ic:"🎧"}
+  {id:"dashboard", label:"Dashboard"},
+  {id:"notes", label:"Chapter Notes"},
+  {id:"cards", label:"Flashcards"},
+  {id:"exams", label:"Practice Exams"},
+  {id:"general", label:"General Knowledge"},
+  {id:"weak", label:"Weakness Review"},
+  {id:"podcasts", label:"Podcasts"}
 ];
 let currentSection = "dashboard";
 function nav(id, arg){
@@ -1324,7 +1323,7 @@ function renderDashboard(m){
     const knownCh = cardsCh.filter(c=>S.cards[c.id]&&S.cards[c.id].known).length;
     const pctCards = cardsCh.length? Math.round(100*knownCh/cardsCh.length):0;
     const row = el("div",{class:"progress-row"});
-    row.append(el("div",{class:"lbl"}, `${esc(CH_SHORT[ch])} ${S.notesRead[ch]?"✓":""}`));
+    row.append(el("div",{class:"lbl"}, `${esc(CH_SHORT[ch])} ${S.notesRead[ch]?"(read)":""}`));
     const bar = el("div",{class:"bar"+(pctCards===100?" good":"")},`<i style="width:${pctCards}%"></i>`);
     row.append(bar);
     row.append(el("div",{class:"pct"},`${pctCards}%`));
@@ -1333,7 +1332,7 @@ function renderDashboard(m){
     row.onclick = ()=>nav("notes", ch);
     pc.append(row);
   });
-  pc.append(el("p",{class:"sub"},"Bars = flashcard mastery per chapter; ✓ = notes marked read. Click a row to open that chapter."));
+  pc.append(el("p",{class:"sub"},"Bars = flashcard mastery per chapter; (read) = notes marked read. Click a row to open that chapter."));
   m.append(pc);
 
   // weaknesses
@@ -1379,13 +1378,13 @@ function renderNotes(m, openCh){
     const d = el("details",{class:"card ch"});
     if(openCh===n.id) d.setAttribute("open","");
     const read = S.notesRead[n.id];
-    const sum = el("summary",{}, `${read?"✅ ":""}${n.title}`);
+    const sum = el("summary",{}, `${n.title}${read?" (read)":""}`);
     d.append(sum);
     d.append(el("p",{class:"sub"},esc(n.summary)));
-    n.pdfs.forEach(p=> d.append(el("a",{class:"pdf-link",href:encodeURI(p),target:"_blank",rel:"noopener"},`📄 Dive Deeper — Original Lecture Notes (${esc(p)})`)));
+    n.pdfs.forEach(p=> d.append(el("a",{class:"pdf-link",href:encodeURI(p),target:"_blank",rel:"noopener"},`Dive Deeper — Original Lecture Notes (${esc(p)})`)));
     d.append(el("div",{class:"note-body"},n.html));
     const row = el("div",{class:"toolbar"});
-    const btn = el("button",{class:"btn "+(read?"ghost":"")}, read?"Mark as unread":"Mark chapter as read ✓");
+    const btn = el("button",{class:"btn "+(read?"ghost":"")}, read?"Mark as unread":"Mark chapter as read");
     btn.onclick = ()=>{ S.notesRead[n.id]=!S.notesRead[n.id]; if(!S.notesRead[n.id]) delete S.notesRead[n.id]; save(); nav("notes", n.id); };
     const fb = el("button",{class:"btn ghost"},"Flashcards for this chapter");
     fb.onclick = ()=>nav("cards",{ch:n.id});
@@ -1419,7 +1418,7 @@ function renderCards(m, arg){
   bar.append(mkSelect([["all","All difficulties"],["easy","Easy"],["medium","Medium"],["hard","Hard"]], f.d, v=>{f.d=v; startCards(f);}));
   bar.append(mkSelect([["all","Priority + Nice"],["must","Priority / Must know"],["nice","Nice to know"]], f.p, v=>{f.p=v; startCards(f);}));
   bar.append(mkSelect([["all","Any status"],["unknown","Not yet mastered"],["struggling","Still struggling"],["known","Mastered"]], f.status, v=>{f.status=v; startCards(f);}));
-  const sh = el("button",{class:"btn ghost"},"🔀 Shuffle");
+  const sh = el("button",{class:"btn ghost"},"Shuffle");
   sh.onclick = ()=>{ if(cardSession){ cardSession.deck = shuffled(cardSession.deck); cardSession.i=0; cardSession.show=false; paintCard(); } };
   bar.append(sh);
   m.append(bar);
@@ -1443,8 +1442,8 @@ function paintCard(){
   meta.append(el("span",{},`${cs.i+1} / ${cs.deck.length} · ${esc(CH_SHORT[c.ch]||c.ch)}`));
   const chips = el("span",{});
   chips.append(el("span",{class:"chip "+c.d},DIFF_LABEL[c.d]));
-  chips.append(el("span",{class:"chip"+(c.p==="must"?" pri":"")},c.p==="must"?"★ Must know":"Nice to know"));
-  if(st.known) chips.append(el("span",{class:"chip easy"},"✓ mastered"));
+  chips.append(el("span",{class:"chip"+(c.p==="must"?" pri":"")},c.p==="must"?"Must know":"Nice to know"));
+  if(st.known) chips.append(el("span",{class:"chip easy"},"Mastered"));
   else if(st.miss>0) chips.append(el("span",{class:"chip hard"},"struggling"));
   meta.append(chips);
   card.append(meta);
@@ -1468,9 +1467,9 @@ function paintCard(){
   next.onclick=()=>{cs.i++;cs.show=false;paintCard();};
   tb.append(prev,rev,next);
   if(cs.show){
-    const know = el("button",{class:"btn"},"✓ I know this");
+    const know = el("button",{class:"btn"},"I know this");
     know.onclick=()=>{ S.cards[c.id]={known:true,miss:(st.miss||0),seen:(st.seen||0)+1}; save(); advance(); };
-    const strug = el("button",{class:"btn danger"},"✗ Still struggling");
+    const strug = el("button",{class:"btn danger"},"Still struggling");
     strug.onclick=()=>{ S.cards[c.id]={known:false,miss:(st.miss||0)+1,seen:(st.seen||0)+1}; save(); advance(); };
     tb.append(know,strug);
   }
@@ -1554,8 +1553,8 @@ function renderQuestion(q, idx, graded){
       const self = ex.shortSelf[q.id];
       const row = el("div",{class:"toolbar"});
       row.append(el("span",{class:"sub"},"Self-grade:"));
-      const g1 = el("button",{class:"btn"+(self===true?"":" ghost")},"✓ Got the key points");
-      const g0 = el("button",{class:"btn"+(self===false?" danger":" ghost")},"✗ Missed it");
+      const g1 = el("button",{class:"btn"+(self===true?"":" ghost")},"Got the key points");
+      const g0 = el("button",{class:"btn"+(self===false?" danger":" ghost")},"Missed it");
       g1.onclick=()=>{ ex.shortSelf[q.id]=true; finalizeSelfGrade(); };
       g0.onclick=()=>{ ex.shortSelf[q.id]=false; finalizeSelfGrade(); };
       row.append(g1,g0);
@@ -1856,7 +1855,7 @@ function renderPodcasts(m){
       sg.append(b);
     });
     row.append(sg);
-    const back = el("button",{class:"btn ghost",title:"Back 15 seconds",style:"padding:5px 10px;font-size:12.5px"},"⟲ 15s");
+    const back = el("button",{class:"btn ghost",title:"Back 15 seconds",style:"padding:5px 10px;font-size:12.5px"},"Back 15s");
     back.onclick = ()=>{ au.currentTime = Math.max(0, au.currentTime-15); };
     row.append(back);
     wrap.append(row, missing);
@@ -1874,11 +1873,11 @@ function boot(){
   applyTheme();
   const sb = $("#navlist");
   SECTIONS.forEach(s=>{
-    const b = el("button",{class:"nav-btn","data-sec":s.id},`<span class="nav-ic">${s.ic}</span> ${esc(s.label)}`);
+    const b = el("button",{class:"nav-btn","data-sec":s.id},esc(s.label));
     b.onclick=()=>{ if(exam && !exam.submitted && (s.id!==currentSection)){ if(!confirm("Leave the exam in progress? Your answers stay until you abandon or submit.")) return; } nav(s.id); };
     sb.append(b);
   });
-  const th = el("button",{class:"btn ghost theme-toggle"},"🌓 Theme");
+  const th = el("button",{class:"btn ghost theme-toggle"},"Theme");
   th.onclick=()=>{ const cur = S.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
     S.theme = cur==="dark"?"light":"dark"; save(); applyTheme(); };
   sb.append(th);
