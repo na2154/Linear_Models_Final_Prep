@@ -35,7 +35,7 @@ a{color:var(--accent)}
 .brand{font-weight:700;font-size:17px;padding:8px 12px;letter-spacing:.2px;border:2px solid var(--bd);border-radius:14px 5px 14px 5px;box-shadow:3px 3px 0 var(--gold);background:var(--accent-soft);transform:rotate(-1.2deg);margin:2px 2px 16px}
 .brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .nav-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:2px solid transparent;color:var(--ink);font:inherit;font-size:15px;padding:8px 10px;border-radius:12px 5px 12px 5px;cursor:pointer;margin-bottom:4px;transition:transform .15s var(--bounce),box-shadow .15s var(--bounce),background .15s}
-.nav-btn:hover{background:var(--chip);transform:translateX(3px) rotate(.6deg)}
+.nav-btn:hover{background:var(--chip);transform:translateX(3px)}
 .nav-btn.active{background:var(--accent-soft);color:var(--accent);font-weight:700;border-color:var(--bd);box-shadow:3px 3px 0 var(--gold);transform:rotate(-1deg)}
 .nav-btn.active:hover{transform:rotate(-1deg) translateX(2px)}
 .nav-ic{width:20px;text-align:center}
@@ -47,8 +47,7 @@ h2{font-size:19px;margin:22px 0 8px}
 h3{font-size:16px;margin:16px 0 6px}
 .sub{color:var(--muted);margin:0 0 18px;font-size:14.5px}
 .card{background:var(--panel);border:2px solid var(--bd);border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;box-shadow:var(--shadow);transition:transform .18s var(--bounce),box-shadow .18s var(--bounce)}
-.card:hover{transform:translate(-2px,-2px) rotate(-.25deg);box-shadow:8px 8px 0 var(--gold-soft)}
-.card:nth-of-type(even):hover{transform:translate(-2px,-2px) rotate(.25deg)}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--gold-soft)}
 .grid{display:grid;gap:14px}
 .grid.c2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .grid.c3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
@@ -86,9 +85,9 @@ table.tbl{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px}
 table.tbl th,table.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 table.tbl th{background:var(--chip)}
 .pdf-link{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;padding:8px 14px;border:2px solid var(--bd);border-radius:12px 5px 12px 5px;box-shadow:3px 3px 0 var(--gold-soft);text-decoration:none;margin:4px 0 10px;transition:transform .12s var(--bounce),box-shadow .12s var(--bounce)}
-.pdf-link:hover{transform:translate(-1px,-1px) rotate(-.5deg);box-shadow:4px 4px 0 var(--gold)}
+.pdf-link:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--gold)}
 .flash-card{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;cursor:pointer;position:relative;outline:2px dashed var(--accent);outline-offset:-10px}
-.flash-card:hover{transform:translate(-2px,-2px) rotate(.4deg);box-shadow:8px 8px 0 var(--gold-soft)}
+.flash-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--gold-soft)}
 .flash-q{font-size:18px;font-weight:600;max-width:640px}
 .flash-a{font-size:15.5px;max-width:680px;text-align:left}
 .flash-meta{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
@@ -119,7 +118,7 @@ textarea.short{width:100%;min-height:70px;background:var(--panel);color:var(--in
 details.ch summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0}
 .exam-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .exam-nav button{width:34px;height:34px;border-radius:10px 4px 10px 4px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:13px;transition:transform .12s var(--bounce)}
-.exam-nav button:hover{transform:translateY(-3px) rotate(-3deg)}
+.exam-nav button:hover{transform:translateY(-3px)}
 .exam-nav button.cur{border:2px solid var(--bd);background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:2px 2px 0 var(--gold);transform:rotate(-2deg)}
 .exam-nav button.done{background:var(--good-soft)}
 .theme-toggle{margin-top:14px;width:100%}
@@ -277,7 +276,7 @@ html:`
 <li><b>Outlier = Y-outlier:</b> doesn't follow the same relationship as the rest (Palm Beach). Detected with studentized residuals.</li>
 <li><b>Influential point:</b> actually changes the fit when removed. Measured by <b>Cook's distance</b> D&#7522; — the distance between predictions with and without point i. D&#7522; ≥ 1, or much larger than the rest, ⇒ influential.</li>
 </ul>
-<div class="callout warn"><b>The trap Nirel hit on quiz 3</b> Influence does <b>not</b> require being both a leverage point and an outlier. Leverage and outlierness are each <i>potential</i> sources of influence: a high-leverage point that follows the trend may be harmless, a gross Y-outlier near X&#772; may barely move the line, but either kind <i>can</i> be influential on its own. Always ask: does the fit change when the point is removed (Cook's D)?</div>
+<div class="callout warn"><b>A common trap</b> Influence does <b>not</b> require being both a leverage point and an outlier. Leverage and outlierness are each <i>potential</i> sources of influence: a high-leverage point that follows the trend may be harmless, a gross Y-outlier near X&#772; may barely move the line, but either kind <i>can</i> be influential on its own. Always ask: does the fit change when the point is removed (Cook's D)?</div>
 <h3>Handling problematic points</h3>
 <ul>
 <li>Leverage, not influential ⇒ keep, report; don't trust the model outside the main X range.</li>
@@ -285,7 +284,7 @@ html:`
 <li>Outlier, not influential ⇒ report analyses with and without; if conclusions differ, evidence is weak.</li>
 <li>Outlier and influential ⇒ remove and report.</li>
 </ul>
-<div class="callout good"><b>Exam angle</b> Expect quiz-3-style plots: classify a flagged point as leverage / outlier / influential (choose all that apply) by comparing fits with and without it. Also Anscombe's quartet: identical R output can come from wildly different data — always plot.</div>`
+<div class="callout good"><b>Exam angle</b> Expect plots like these: classify a flagged point as leverage / outlier / influential (choose all that apply) by comparing fits with and without it. Also Anscombe's quartet: identical R output can come from wildly different data — always plot.</div>`
 },
 {
 id:"ch5", title:"Ch 5 · Heteroskedasticity, Sandwich &amp; WLS", pdfs:["Chapter5.pdf"],
@@ -324,7 +323,7 @@ html:`
 <p>A plain difference in observed means estimates a counterfactual quantity. Experiments can still break: infeasible, unethical, unrepresentative samples, noncompliance, missing data.</p>
 <h3>Observational studies</h3>
 <p>Need <b>no unmeasured confounding</b>: A ⫫ Yᵃ | X — within levels of measured covariates X, treatment is as-if randomized. (NICU example: sicker babies go to high-tech NICUs, so the unadjusted comparison makes high-tech look harmful.) Then E(Yᵃ) = E{E(Y|X, A=a)}, which regression estimates: in a linear model with treatment A and confounders X₂…X_d, the ATE for binary A is just β₁, with the usual CI.</p>
-<div class="callout good"><b>Rules for model building (quiz 5 territory)</b> Include measured <b>confounders</b> (controls for them). Exclude <b>colliders</b> — conditioning on a collider <i>induces</i> spurious dependence (see DAGs). Scope of inference: double-blind RCT ⇒ causal claims OK; observational ⇒ association only.</div>`
+<div class="callout good"><b>Rules for model building</b> Include measured <b>confounders</b> (controls for them). Exclude <b>colliders</b> — conditioning on a collider <i>induces</i> spurious dependence (see DAGs). Scope of inference: double-blind RCT ⇒ causal claims OK; observational ⇒ association only.</div>`
 },
 {
 id:"dags", title:"Handout · Causal Diagrams (DAGs)", pdfs:["DAGs.pdf"],
@@ -340,7 +339,7 @@ html:`
 <div class="callout warn"><b>Berkson's paradox</b> Hospitalization is a collider: diabetes → hospitalized ← cholecystitis. Studying only hospital records conditions on it, inducing a spurious (negative) association between the two diseases. Selection on a collider = built-in bias.</div>
 <h3>Confounding, precisely</h3>
 <p>A prior condition that affects <b>both</b> treatment and outcome (fork) is a confounder — include it if measured. A variable that affects only the outcome (no arrow into treatment) is <i>not</i> a confounder; the observed treatment–outcome association is still valid (it averages over that variable).</p>
-<div class="callout"><b>Exam angle (quiz 5 was exactly this)</b> "Should you include a potential confounder? A potential collider?" Confounder: yes — closes the spurious back-door path. Collider: no — conditioning on it opens a non-causal path and manufactures association.</div>`
+<div class="callout"><b>Exam angle</b> "Should you include a potential confounder? A potential collider?" Confounder: yes — closes the spurious back-door path. Collider: no — conditioning on it opens a non-causal path and manufactures association.</div>`
 },
 {
 id:"ch7", title:"Ch 7 · Model Selection", pdfs:["chapter7.pdf"],
@@ -368,7 +367,7 @@ html:`
 <li>Exhaustive: all 2ᵖ models — only for small p.</li>
 <li><b>Stepwise (forward / backward / both):</b> add or remove <b>one variable at a time, chosen automatically by a statistical criterion (AIC, BIC, Cp)</b>, stopping when no step improves it. Greedy ⇒ may find a local optimum, not the best model. Backward is infeasible when p &gt; n. You can force variables to stay via the scope.</li>
 </ul>
-<div class="callout warn"><b>Quiz 6 Q1 (missed)</b> Stepwise ≠ "enter everything at once and ignore non-significant ones", and ≠ "add by theoretical importance". It's automatic add/remove based on criteria like AIC, BIC, or Mallow's Cp.</div>
+<div class="callout warn"><b>Common trap</b> Stepwise ≠ "enter everything at once and ignore non-significant ones", and ≠ "add by theoretical importance". It's automatic add/remove based on criteria like AIC, BIC, or Mallow's Cp.</div>
 <div class="callout"><b>Goal matters</b> Selecting for <i>prediction</i>: use CV/AIC/Cp freely. Doing <i>inference</i> on specific β's (causal viewpoint): choose the model from substance/EDA and <b>don't</b> do variable selection — post-selection p-values are unreliable. Keep known confounders regardless of significance.</div>`
 },
 {
@@ -394,7 +393,7 @@ html:`
 <h3>The two penalties</h3>
 <div class="formula">Ridge: min RSS + λΣβ<sub>j</sub>² &nbsp;&nbsp;(ℓ₂)&nbsp;&nbsp;&nbsp;&nbsp; Lasso: min RSS + λΣ|β<sub>j</sub>| &nbsp;&nbsp;(ℓ₁)</div>
 <p>Both <b>shrink coefficients toward zero</b>, trading a bit of bias for a large drop in variance — useful with many/correlated predictors, and they work even when p &gt; n. <b>Normalize the variables first.</b> λ = 0 gives least squares; λ → ∞ gives the null model. Choose λ by cross-validation over a grid.</p>
-<div class="callout warn"><b>Quiz 6 Q2–Q3 (missed — know cold)</b> As λ increases from 0: <b>squared bias steadily increases</b> (more shrinkage = more systematic underfitting), <b>variance steadily decreases</b>, test MSE is U-shaped, and <b>training RSS steadily increases</b> (λ=0 minimizes RSS by definition; every extra penalty pulls the fit away from the RSS optimum). Nothing here is U-shaped except test error.</div>
+<div class="callout warn"><b>Know cold</b> As λ increases from 0: <b>squared bias steadily increases</b> (more shrinkage = more systematic underfitting), <b>variance steadily decreases</b>, test MSE is U-shaped, and <b>training RSS steadily increases</b> (λ=0 minimizes RSS by definition; every extra penalty pulls the fit away from the RSS optimum). Nothing here is U-shaped except test error.</div>
 <h3>Ridge vs. lasso</h3>
 <table class="tbl"><tr><th></th><th>Ridge</th><th>Lasso</th></tr>
 <tr><td>Coefficients exactly 0?</td><td>Never — all p stay in</td><td>Yes — does variable selection; sparse, interpretable models</td></tr>
@@ -571,7 +570,7 @@ const CARDS = [
 {id:"c8-5",ch:"ch8",d:"easy",p:"nice",q:"Why must variables be standardized before PCA?",a:"PCA chases variance; unstandardized variables with big units would dominate the components. Centering/scaling makes S the correlation matrix and puts features on equal footing."},
 // ---- Ch9
 {id:"c9-1",ch:"ch9",d:"easy",p:"must",q:"Write the ridge and lasso objective functions and name the penalties.",a:"Ridge: RSS + λΣβⱼ² (ℓ₂ penalty). Lasso: RSS + λΣ|βⱼ| (ℓ₁ penalty). λ chosen by cross-validation; variables normalized first; intercept not penalized."},
-{id:"c9-2",ch:"ch9",d:"hard",p:"must",q:"As λ increases from 0 in ridge: what happens to squared bias, variance, training RSS, test MSE?",a:"Squared bias: steadily INCREASES. Variance: steadily DECREASES. Training RSS: steadily INCREASES (λ=0 is the RSS minimizer). Test MSE: U-shaped — drops while variance reduction dominates, then rises. (Quiz 6 asked exactly this.)"},
+{id:"c9-2",ch:"ch9",d:"hard",p:"must",q:"As λ increases from 0 in ridge: what happens to squared bias, variance, training RSS, test MSE?",a:"Squared bias: steadily INCREASES. Variance: steadily DECREASES. Training RSS: steadily INCREASES (λ=0 is the RSS minimizer). Test MSE: U-shaped — drops while variance reduction dominates, then rises."},
 {id:"c9-3",ch:"ch9",d:"medium",p:"must",q:"Which shrinkage method does variable selection, and why geometrically?",a:"Lasso. Its constraint region |β₁|+|β₂|≤s is a diamond with corners ON the axes, so the RSS contours typically touch at a corner ⇒ some β exactly 0. Ridge's disk has no corners ⇒ shrinks all p coefficients but zeroes none."},
 {id:"c9-4",ch:"ch9",d:"medium",p:"must",q:"Why can ridge beat least squares for prediction?",a:"LS is λ=0: unbiased but high-variance with many/correlated predictors. A little shrinkage adds small bias but cuts variance a lot ⇒ smaller test MSE — provided λ is chosen well (CV). Shrinkage methods also work when p>n."},
 {id:"c9-5",ch:"ch9",d:"easy",p:"must",q:"What happens at the extremes λ=0 and λ→∞?",a:"λ=0: ordinary least squares fit. λ→∞: all coefficients shrink to 0 — the null (intercept-only) model. Lasso in between can give any number of nonzero coefficients."},
@@ -613,7 +612,7 @@ const CARDS = [
 ];
 // remove placeholder
 const _ci = CARDS.findIndex(c=>c.id==="c4-1"); if(_ci>-1) CARDS.splice(_ci,1);
-// Mock exams in the style of quizzes 2-6: scenario-based, select-all-that-apply,
+// Mock exams: scenario-based, select-all-that-apply,
 // short "what result will you provide / high-level plan" answers, interpretation.
 // type: mc | sata | tf | short. ans: array of correct option indexes; short: model answer string.
 const MOCK_EXAMS = [
@@ -700,17 +699,17 @@ expl:"A ⫫ Yᵃ (not A ⫫ Y — that would mean an ineffective treatment) plus
 q:"Which of the following best describe(s) how stepwise selection typically works? Select all that apply.",
 opts:["All predictors are entered at once, and non-significant ones are simply ignored in interpretation","Variables are added or removed one at a time, automatically, based on statistical criteria such as AIC, BIC, or Mallow's Cp","Variables are added one by one based solely on theoretical importance","Forward stepwise starts from the empty model and adds the variable giving the best criterion improvement; it is a greedy search not guaranteed to find the best model"],
 ans:[1,3],
-expl:"Stepwise = automatic one-at-a-time add/remove driven by a criterion (AIC/BIC/Cp), stopping when no step improves it. It is greedy — it can land in a local optimum. (This mirrors quiz 6 Q1.)"},
+expl:"Stepwise = automatic one-at-a-time add/remove driven by a criterion (AIC/BIC/Cp), stopping when no step improves it. It is greedy — it can land in a local optimum."},
 {id:"m2q6",type:"mc",ch:"ch9",concept:"Ridge bias as λ grows",
 q:"Coefficients are estimated by minimizing RSS + λΣβⱼ² (ridge). As λ increases from 0, the squared bias of the fitted regression function will:",
 opts:["Increase initially, then eventually decrease (inverted U)","Decrease initially, then eventually increase (U shape)","Steadily increase","Steadily decrease"],
 ans:[2],
-expl:"More shrinkage pulls the fit systematically toward zero/the null model, so squared bias rises monotonically. Variance steadily falls; it is only TEST MSE that is U-shaped. (Quiz 6 Q2.)"},
+expl:"More shrinkage pulls the fit systematically toward zero/the null model, so squared bias rises monotonically. Variance steadily falls; it is only TEST MSE that is U-shaped."},
 {id:"m2q7",type:"mc",ch:"ch9",concept:"Training RSS as λ grows",
 q:"Same ridge setting: as λ increases from 0, the TRAINING RSS will:",
 opts:["Increase initially, then eventually decrease (inverted U)","Decrease initially, then eventually increase (U shape)","Steadily increase","Steadily decrease"],
 ans:[2],
-expl:"λ=0 is exactly the RSS-minimizing (least squares) solution; any λ>0 moves coefficients away from that optimum, and larger λ moves them further — training RSS can only go up. (Quiz 6 Q3.)"},
+expl:"λ=0 is exactly the RSS-minimizing (least squares) solution; any λ>0 moves coefficients away from that optimum, and larger λ moves them further — training RSS can only go up."},
 {id:"m2q8",type:"sata",ch:"ch9",concept:"Ridge vs lasso",
 q:"Select ALL true statements about ridge and lasso.",
 opts:["Lasso can set coefficients exactly to zero; ridge cannot","Both require choosing λ, typically by cross-validation","Ridge's constraint region in 2D is a diamond; lasso's is a disk","Both can be used when p > n","Both should be applied after normalizing the predictors"],
@@ -1195,7 +1194,7 @@ chapters:"Chapters 3–4 + Types of Predictors handout",
 concepts:["Design matrix, hat matrix, partial F tests","Conditional vs. marginal significance; collinearity","Dummies, baselines, interactions, ANCOVA","The 4 assumptions and their consequences","Leverage vs. outlier vs. influence; Cook's distance","Residual plots and the fix-the-mean-first rule"],
 connections:"Ch 3's hat matrix H powers Ch 4's leverages and the LOOCV shortcut of Ch 7; diagnostics motivate transformations (Ch 2) and WLS/GLMs (Ch 5, 10).",
 formulas:["β̂=(XᵀX)⁻¹XᵀY, Ŷ=HY — fitting is projection","Partial F = [(RSS_s−RSS_b)/(df_s−df_b)]/[RSS_b/df_b] — does a set of variables earn its keep?","Cook's Dᵢ ∝ distance between predictions with and without point i"],
-misconceptions:["\"Influential = leverage AND outlier\" — FALSE; either alone can be influential (this cost points on quiz 3)","\"An insignificant t means the variable doesn't matter\" — it means it adds little GIVEN the others","\"Use k dummies for k levels\""],
+misconceptions:["\"Influential = leverage AND outlier\" — FALSE; either alone can be influential","\"An insignificant t means the variable doesn't matter\" — it means it adds little GIVEN the others","\"Use k dummies for k levels\""],
 traps:["Classify-the-triangle-point questions (leverage/outlier/influential, select all)","Reading dummy-variable output with a baseline","Diagnosing residual plots: U-shape vs. fan, and which fix goes with which"],
 questions:["Why fix the mean model before reading any other diagnostic?","When is normality actually needed?","How does the rat-liver point manufacture fake significance?","What's the Bonferroni idea in outlier hunting?"],
 },
@@ -1205,7 +1204,7 @@ chapters:"Chapters 5–6 + DAGs handout",
 concepts:["Sandwich variance (HC2/HC3) and its limits","Weighted least squares and finding weights","Potential outcomes, ATE, consistency","Randomization vs. no-unmeasured-confounding","Chains, forks, colliders; Berkson's paradox","Confounder in, collider out"],
 connections:"Ch 4 diagnosed heteroskedasticity; Ch 5 fixes it. Ch 6 + DAGs decide WHICH variables belong in the Ch 3 model. GLMs (Ch 10) are the likelihood-based fix for mean-dependent variance.",
 formulas:["V(β̂) = (XᵀX)⁻¹XᵀΣX(XᵀX)⁻¹ — the sandwich","WLS: minimize Σwᵢ(Yᵢ−xᵢᵀβ)², wᵢ ∝ 1/σᵢ²","ATE = E(Y¹−Y⁰); randomization ⇒ E(Y|A=a)=E(Yᵃ)"],
-misconceptions:["\"A collider should be excluded because it carries no information about Y\" — wrong reason; the danger is INDUCED spurious dependence (quiz 5 lost no points but the stated reason was off)","\"Heteroskedasticity biases β̂\" — it breaks SEs, not unbiasedness","\"A ⫫ Yᵃ is the same as A ⫫ Y\""],
+misconceptions:["\"A collider should be excluded because it carries no information about Y\" — wrong reason; the danger is INDUCED spurious dependence","\"Heteroskedasticity biases β̂\" — it breaks SEs, not unbiasedness","\"A ⫫ Yᵃ is the same as A ⫫ Y\""],
 traps:["Should-you-include-it questions: confounder yes, collider no — WITH the right reasons","Sandwich vs WLS trade-off; why neither fixes a wrong mean model","Which quantity randomization identifies (ATE) and why experiments can still break"],
 questions:["Why is the sandwich called the sandwich?","Why can't HC3 give a prediction interval at a new x*?","State no-unmeasured-confounding three ways.","Tell Berkson's hospital story from memory."],
 },
@@ -1215,7 +1214,7 @@ chapters:"Chapters 7–9",
 concepts:["Bias–variance tradeoff; optimism of training error","CV (K-fold, LOOCV), Cp, AIC, BIC","Stepwise search mechanics and limits","PCA: loadings, scores, variance explained; PCR","Ridge vs. lasso: penalties, geometry, λ paths"],
 connections:"The bias-variance tradeoff from Ch 7 is the engine behind ridge/lasso (Ch 9), smoothing (Ch 11), and the curse of dimensionality (Ch 12). The hat matrix returns in LOOCV.",
 formulas:["E[test err] = E[train err] + (2/n)σ²(p+1) — optimism","Cp = MSE + (2/n)σ̂²(p+1); AIC = loglik − dim; BIC = loglik − (log n/2)·dim","Ridge: RSS+λΣβ²; Lasso: RSS+λΣ|β|"],
-misconceptions:["\"Stepwise enters everything at once and ignores the insignificant\" (quiz 6 Q1 wrong-answer pattern)","\"Ridge bias/training RSS are U-shaped in λ\" — both rise MONOTONICALLY (quiz 6 Q2–3)","\"The variables stepwise keeps are the truly important ones\""],
+misconceptions:["\"Stepwise enters everything at once and ignores the insignificant\"","\"Ridge bias/training RSS are U-shaped in λ\" — both rise MONOTONICALLY","\"The variables stepwise keeps are the truly important ones\""],
 traps:["Monotone-vs-U-shaped behavior of bias, variance, training RSS, test MSE as λ grows","Which methods do variable selection (lasso, stepwise) vs not (ridge, PCR)","When variable selection must be avoided entirely (inference goals)"],
 questions:["Why does training error always prefer bigger models?","Derive the lasso-zeroes-coefficients story from the diamond picture.","When is backward stepwise impossible?","PCR vs lasso for 90 correlated predictors — argue both sides."],
 },
@@ -1295,7 +1294,7 @@ function chapterWeakness(){
 }
 function renderDashboard(m){
   m.append(el("h1",{}, "Study Overview"));
-  m.append(el("p",{class:"sub"},"Applied Linear Models · 80-minute concept-focused final. Materials: STAT617 lecture notes Ch 1–13 + DAGs & predictor-type handouts, calibrated to quizzes 2–6."));
+  m.append(el("p",{class:"sub"},"Applied Linear Models · 80-minute concept-focused final. Materials: STAT617 lecture notes Ch 1–13 + DAGs & predictor-type handouts."));
   const notesDone = CH_ORDER.filter(c=>S.notesRead[c]).length;
   const ms = masteryStats();
   const mocksTaken = {}; S.attempts.filter(a=>a.examId!=="general").forEach(a=>{ mocksTaken[a.examId]=Math.max(mocksTaken[a.examId]||0, a.pct); });
@@ -1341,7 +1340,7 @@ function renderDashboard(m){
   const weak = chapterWeakness();
   const wc = el("div",{class:"card"});
   wc.append(el("h2",{},"Where you're struggling"));
-  if(!weak.length && !ms.struggling){ wc.append(el("p",{class:"sub"},"No exam data yet. Take a mock or general-knowledge exam and this panel will rank your weakest topics. Known weak spots from your quizzes are pre-loaded in Weakness Review: stepwise selection, ridge λ behavior, influence vs. leverage, colliders, and prediction intervals.")); }
+  if(!weak.length && !ms.struggling){ wc.append(el("p",{class:"sub"},"No exam data yet. Take a mock or general-knowledge exam and this panel will rank your weakest topics.")); }
   else{
     if(weak.length){
       const row = el("div",{class:"pill-row"});
@@ -1456,6 +1455,8 @@ function paintCard(){
   }else{
     card.append(el("div",{class:"flash-q",style:"font-size:15px;color:var(--muted);margin-bottom:10px"},esc(c.q)));
     card.append(el("div",{class:"flash-a"},esc(c.a)));
+    card.append(el("p",{class:"sub"},"Click to flip back to the question"));
+    card.onclick = ()=>{ cs.show=false; paintCard(); };
   }
   area.append(card);
   const tb = el("div",{class:"toolbar"});
@@ -1703,7 +1704,7 @@ function renderExamResults(m){
 function renderExams(m, arg){
   if(arg && arg.running && exam){ renderExamRun(m); return; }
   m.append(el("h1",{},"Practice Exams"));
-  m.append(el("p",{class:"sub"},"Three distinct mock exams modeled on the style of quizzes 2–6: scenario prompts, select-all-that-apply, interpretation of output, and short “what result will you provide / high-level plan” answers. Exam mode hides answers until you submit; study mode reveals as you go."));
+  m.append(el("p",{class:"sub"},"Three distinct mock exams with scenario prompts, select-all-that-apply, interpretation of output, and short “what result will you provide / high-level plan” answers. Exam mode hides answers until you submit; study mode reveals as you go."));
   MOCK_EXAMS.forEach(me=>{
     const c = el("div",{class:"card"});
     c.append(el("h2",{},esc(me.title)));
@@ -1788,21 +1789,7 @@ function renderGeneral(m, arg){
 /* ---------- weakness review ---------- */
 function renderWeak(m){
   m.append(el("h1",{},"Weakness Review"));
-  m.append(el("p",{class:"sub"},"Prioritizes what you've missed: exam questions you got wrong, flashcards marked “still struggling”, and the weak spots visible in your graded quizzes."));
-  // pre-known weak spots from quizzes
-  const pk = el("div",{class:"card"});
-  pk.append(el("h2",{},"Known weak spots from your quizzes"));
-  pk.append(el("div",{class:"note-body"},`<ul>
-    <li><b>Quiz 6 (0/6):</b> stepwise selection mechanics; ridge as λ grows (squared bias and training RSS both rise <i>steadily</i> — not U-shaped). → Ch 7 &amp; Ch 9 notes and cards.</li>
-    <li><b>Influence:</b> a point does <i>not</i> need to be both a leverage point and an outlier to be influential — Cook's distance decides. → Ch 4.</li>
-    <li><b>Colliders:</b> exclude them because conditioning <i>induces</i> spurious dependence (not because they “carry no information”). → DAGs.</li>
-    <li><b>Prediction questions:</b> give a prediction <i>interval</i>, and flag extrapolation when x is outside the data range. → Ch 2.</li></ul>`));
-  const tb0 = el("div",{class:"toolbar"});
-  [["ch7","Ch 7 cards"],["ch9","Ch 9 cards"],["ch4","Ch 4 cards"],["dags","DAG cards"],["ch2","Ch 2 cards"]].forEach(([ch,l])=>{
-    const b=el("button",{class:"btn ghost"},l); b.onclick=()=>nav("cards",{ch}); tb0.append(b);
-  });
-  pk.append(tb0);
-  m.append(pk);
+  m.append(el("p",{class:"sub"},"Prioritizes what you've missed: exam questions you got wrong and flashcards marked “still struggling”."));
   // missed questions
   const wrongIds = Object.keys(S.wrongQ).sort((a,b)=>S.wrongQ[b]-S.wrongQ[a]);
   const allQ = {}; BANK.forEach(q=>allQ[q.id]=q); MOCK_EXAMS.forEach(e=>e.questions.forEach(q=>allQ[q.id]=q));
