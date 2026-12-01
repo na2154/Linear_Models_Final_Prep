@@ -142,6 +142,19 @@ details.ch summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0}
   *{transition:none !important}
   .card:hover,.flash-card:hover,.nav-btn:hover,.opt:hover,.chip:hover,.exam-nav button:hover,.pdf-link:hover,button.btn:hover{transform:none}
 }
+.q-stem{background:var(--accent-soft);border:1.5px solid var(--line);border-radius:12px 4px 12px 4px;padding:10px 14px;margin:6px 0 10px;font-size:15px}
+.q-stem .stem-title{font-weight:700;display:block;margin-bottom:2px}
+svg.fig{width:100%;max-width:520px;height:auto;display:block;margin:8px 0 12px}
+.flash-card svg.fig{margin:10px auto}
+pre.code{background:var(--chip);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;margin:8px 0 12px;text-align:left;max-width:100%}
+.exam-timer{position:sticky;top:8px;z-index:5;display:inline-flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--bd);border-radius:12px 4px 12px 4px;box-shadow:3px 3px 0 var(--gold);padding:6px 14px;font-weight:700;margin:4px 0 6px}
+.exam-timer .pace{font-weight:400;color:var(--muted);font-size:13.5px}
+.exam-timer.low{border-color:var(--bad);color:var(--bad)}
+.exam-nav button.lbl{width:auto;min-width:34px;padding:0 7px}
+.format-list li{margin-bottom:4px}
+.drill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
+.drill-grid .card{margin-bottom:0;display:flex;flex-direction:column}
+.drill-grid .card .toolbar{margin-top:auto}
 </style>
 </head>
 <body>
@@ -731,7 +744,7 @@ rubric:"Key: selection invalidates subsequent inference; keep the research varia
 ]},
 {
 id:"mock3", title:"Mock Exam 3 · GLMs, Smoothing & Modern Methods",
-desc:"Chapters 10–13 focus: logistic/Poisson, deviance, overdispersion, nonparametric regression, GAMs, quantile regression.",
+desc:"Chapters 10–13 focus: logistic/Poisson, deviance, overdispersion, nonparametric regression, GAMs, quantile regression. Note: Ch 12–13 are light on the final.",
 questions:[
 {id:"m3q1",type:"mc",ch:"ch10",concept:"Odds ratio interpretation",
 q:"A logistic regression of disease (1=yes) gives β_smoker = 0.9 (SE 0.3), other covariates held fixed. The best interpretation is:",
@@ -1229,6 +1242,430 @@ questions:["Interpret a logistic coefficient three ways (log-odds, OR, β/4).","
 }
 ];
 "use strict";
+/* ---------- final-exam format content (professor's guidance) ---------- */
+// Figure helpers: inline SVG that follows the page theme via CSS variables.
+function _fx(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+let _figN = 0;
+function dagSVG(nodes, edges, opts){
+  opts = opts||{};
+  const W = opts.w||460, H = opts.h||210, id = "ah"+(++_figN);
+  const N = {}; nodes.forEach(n=>{ n.w = n.w || Math.max(64, 9*n.label.length+20); n.h = 34; N[n.id]=n; });
+  const shrink = (a,b)=>{ // point where segment a->b leaves box b
+    const dx=b.x-a.x, dy=b.y-a.y; const sx = Math.abs(dx)>1e-9 ? (b.w/2+4)/Math.abs(dx) : 1e9; const sy = Math.abs(dy)>1e-9 ? (b.h/2+4)/Math.abs(dy) : 1e9;
+    const t = Math.min(sx,sy); return {x:b.x-dx*t, y:b.y-dy*t};
+  };
+  let s = `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${_fx(opts.aria||"Causal diagram")}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>`;
+  edges.forEach(([f,t,dash])=>{ const a=N[f], b=N[t]; const e=shrink(a,b), st=shrink(b,a);
+    s += `<line x1="${st.x.toFixed(1)}" y1="${st.y.toFixed(1)}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" style="stroke:var(--ink);stroke-width:1.8${dash?";stroke-dasharray:5 4":""}" marker-end="url(#${id})"/>`; });
+  nodes.forEach(n=>{ s += `<rect x="${n.x-n.w/2}" y="${n.y-n.h/2}" width="${n.w}" height="${n.h}" rx="9" style="fill:${n.hl?"var(--accent-soft)":"var(--panel)"};stroke:var(--bd);stroke-width:1.8"/><text x="${n.x}" y="${n.y+5}" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:${n.hl?700:400}">${_fx(n.label)}</text>`; });
+  return s + `</svg>`;
+}
+function _rng(seed){ let x = seed>>>0; return ()=>{ x = (1664525*x + 1013904223)>>>0; return x/4294967296; }; }
+function _gauss(r){ let u=0,v=0; while(u===0) u=r(); v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+// plotSVG: series = [{pts:[[x,y]...], kind:"line"|"pts", label, dash, strong}] in data coords; box = [x0,x1,y0,y1]
+function plotSVG(series, box, opts){
+  opts = opts||{};
+  const W=460, H=250, L=46, R=16, T=14, B=40;
+  const [x0,x1,y0,y1] = box;
+  const X = x=> L + (x-x0)/(x1-x0)*(W-L-R), Y = y=> H-B - (y-y0)/(y1-y0)*(H-T-B);
+  let s = `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${_fx(opts.aria||"Plot")}">`;
+  s += `<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" style="stroke:var(--muted);stroke-width:1.4"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" style="stroke:var(--muted);stroke-width:1.4"/>`;
+  if(opts.zero!==undefined) s += `<line x1="${L}" y1="${Y(opts.zero).toFixed(1)}" x2="${W-R}" y2="${Y(opts.zero).toFixed(1)}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4"/>`;
+  s += `<text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" style="fill:var(--muted);font-size:13px">${_fx(opts.xlab||"")}</text>`;
+  s += `<text x="14" y="${(T+H-B)/2}" text-anchor="middle" transform="rotate(-90 14 ${(T+H-B)/2})" style="fill:var(--muted);font-size:13px">${_fx(opts.ylab||"")}</text>`;
+  series.forEach(se=>{
+    if(se.kind==="pts"){ se.pts.forEach(([x,y])=>{ s += `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${se.r||3.2}" style="fill:${se.fill||"var(--accent)"};opacity:${se.op||0.75}"/>`; }); }
+    else { s += `<polyline points="${se.pts.map(([x,y])=>X(x).toFixed(1)+","+Y(y).toFixed(1)).join(" ")}" style="fill:none;stroke:${se.color||"var(--ink)"};stroke-width:${se.strong?2.6:1.8}${se.dash?";stroke-dasharray:6 4":""}"/>`; }
+    if(se.label){ const [lx,ly] = se.at || se.pts[se.pts.length-1]; s += `<text x="${(X(lx)+6).toFixed(1)}" y="${(Y(ly)+4).toFixed(1)}" style="fill:var(--ink);font-size:13px;font-weight:700">${_fx(se.label)}</text>`; }
+  });
+  (opts.notes||[]).forEach(([x,y,t])=>{ s += `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" style="fill:var(--ink);font-size:12.5px">${_fx(t)}</text>`; });
+  return s + `</svg>`;
+}
+const _seq = (a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const FIG = {};
+FIG.dagExercise = ()=>dagSVG([
+  {id:"C",label:"Age",x:230,y:30},
+  {id:"A",label:"Exercise",x:70,y:110,hl:1},
+  {id:"Y",label:"Heart health",x:390,y:110,hl:1},
+  {id:"M",label:"Blood pressure",x:230,y:110},
+  {id:"H",label:"Hospital visit",x:230,y:185}
+],[["C","A"],["C","Y"],["A","M"],["M","Y"],["A","H"],["Y","H"]],{aria:"DAG: Age causes Exercise and Heart health; Exercise causes Blood pressure which causes Heart health; Exercise and Heart health both cause Hospital visit"});
+FIG.dagBerkson = ()=>dagSVG([
+  {id:"D",label:"Diabetes",x:80,y:50},
+  {id:"C",label:"Cholecystitis",x:380,y:50},
+  {id:"H",label:"Hospitalized",x:230,y:160,hl:1}
+],[["D","H"],["C","H"],["D","C",1]],{h:200,aria:"DAG: Diabetes and Cholecystitis both cause Hospitalized; a dashed arrow from Diabetes to Cholecystitis is the question"});
+FIG.dagRandom = ()=>dagSVG([
+  {id:"R",label:"Coin flip",x:70,y:40},
+  {id:"A",label:"Treatment",x:70,y:130,hl:1},
+  {id:"Y",label:"Outcome",x:390,y:130,hl:1},
+  {id:"U",label:"Prior health",x:390,y:40}
+],[["R","A"],["A","Y"],["U","Y"]],{h:180,aria:"DAG: Coin flip causes Treatment; Treatment causes Outcome; Prior health causes Outcome only"});
+FIG.dagSchool = ()=>dagSVG([
+  {id:"F",label:"Family income",x:230,y:30},
+  {id:"T",label:"Tutoring",x:70,y:115,hl:1},
+  {id:"S",label:"Test score",x:390,y:115,hl:1},
+  {id:"Q",label:"Study hours",x:230,y:115},
+  {id:"A",label:"Admitted",x:230,y:190}
+],[["F","T"],["F","S"],["T","Q"],["Q","S"],["T","A"],["S","A"]],{aria:"DAG: Family income causes Tutoring and Test score; Tutoring causes Study hours which causes Test score; Tutoring and Test score both cause Admitted"});
+FIG.biasVar = ()=>{
+  const xs=_seq(1,10,40);
+  const test = xs.map(x=>[x, 0.9 + 6.5/(x+0.6) + 0.09*(x-1)**1.6]);
+  const train = xs.map(x=>[x, 7.2/(x+0.4) + 0.2 - 0.02*x]);
+  return plotSVG([{pts:test,label:"B",strong:1,at:[8.6,test[34][1]+0.5]},{pts:train,label:"A",dash:1,at:[9.2,train[37][1]+0.5]}],[1,10.6,0,8],{xlab:"Model flexibility (more predictors, smaller λ, smaller span) →",ylab:"Error",aria:"Curve A decreases steadily with flexibility; curve B falls then rises in a U shape"});
+};
+FIG.fan = ()=>{ const r=_rng(7); const pts=[]; for(let i=0;i<90;i++){ const f=2+8*r(); pts.push([f, _gauss(r)*0.18*f]); }
+  return plotSVG([{kind:"pts",pts}],[1.5,10.5,-4,4],{xlab:"Fitted values",ylab:"Residuals",zero:0,aria:"Residuals versus fitted values: spread grows from left to right in a fan shape"}); };
+FIG.curve = ()=>{ const r=_rng(11); const pts=[]; for(let i=0;i<90;i++){ const f=1+9*r(); pts.push([f, 0.22*(f-5.5)**2 - 1.6 + _gauss(r)*0.45]); }
+  return plotSVG([{kind:"pts",pts}],[0.5,10.5,-3,4.5],{xlab:"Fitted values",ylab:"Residuals",zero:0,aria:"Residuals versus fitted values: residuals form a U-shaped curve"}); };
+FIG.bands = ()=>{ const r=_rng(5); const pts=[]; for(let i=0;i<45;i++){ const x=2+6*r(); pts.push([x, 3+0.9*x+_gauss(r)*1.1]); }
+  const xs=_seq(1,9,30), xb=5, ssx=45*3;
+  const ci = k=>xs.map(x=>[x, 3+0.9*x + k*2*1.1*Math.sqrt(1/45+(x-xb)**2/ssx)]);
+  const pi = k=>xs.map(x=>[x, 3+0.9*x + k*2*1.1*Math.sqrt(1+1/45+(x-xb)**2/ssx)]);
+  return plotSVG([{kind:"pts",pts},{pts:xs.map(x=>[x,3+0.9*x]),strong:1},{pts:ci(1),color:"var(--gold)",label:"Inner"},{pts:ci(-1),color:"var(--gold)"},{pts:pi(1),dash:1,label:"Outer"},{pts:pi(-1),dash:1}],[1,10.6,0,15],{xlab:"Floor area (×100 sq ft)",ylab:"Heating cost",aria:"Scatterplot with fitted line, a narrow inner band and a wide dashed outer band"}); };
+FIG.influence = ()=>{ const r=_rng(3); const pts=[]; for(let i=0;i<30;i++){ const x=1+4*r(); pts.push([x, 2+1.0*x+_gauss(r)*0.5]); }
+  return plotSVG([{kind:"pts",pts},{kind:"pts",pts:[[9.5,4.2]],r:6,fill:"var(--bad, #c0392b)",op:1},{pts:[[0.5,2.5],[10,12]],label:"without P",at:[8.7,10.9]},{pts:[[0.5,3.4],[10,7.4]],dash:1,label:"with P",at:[8.6,7.7]}],[0.5,11.5,0,13],{xlab:"X",ylab:"Y",notes:[[9.7,3.2,"P"]],aria:"Scatterplot: point P is far right of the others and well below their trend; the fitted line is much flatter with P than without it"}); };
+
+/* --- multi-part graph sets (some causal) --- */
+const GRAPH_SETS = [
+{id:"g1", causal:true, ch:"dags", title:"Exercise and heart health", fig:"dagExercise",
+ stem:"A researcher wants the total causal effect of Exercise on Heart health from observational data. The causal diagram is shown.",
+ parts:[
+ {type:"mc",concept:"Spotting a confounder",q:"Which variable is a confounder of the Exercise → Heart health relationship?",opts:["Age","Blood pressure","Hospital visit","None of them"],ans:[0],expl:"Age causes both the treatment (Exercise) and the outcome, so it opens the back-door path Exercise ← Age → Heart health. That is a confounder."},
+ {type:"mc",concept:"What to adjust for",q:"To estimate the TOTAL effect of Exercise on Heart health, which variables belong in the regression?",opts:["Age only","Age and Blood pressure","Age and Hospital visit","Age, Blood pressure and Hospital visit"],ans:[0],expl:"Adjust for the confounder (Age). Blood pressure is a mediator: adjusting for it removes the part of the effect that flows through it. Hospital visit is a collider: conditioning on it opens a spurious path."},
+ {type:"tf",concept:"Collider bias",q:"True or false: Analyzing only patients who had a hospital visit is harmless here, and it might even reduce noise.",opts:["True","False"],ans:[1],expl:"False. Hospital visit has arrows coming in from both Exercise and Heart health, so it is a collider. Restricting to it (conditioning) induces a spurious association, the same trap as Berkson's paradox."}
+ ]},
+{id:"g2", causal:true, ch:"dags", title:"Berkson's paradox", fig:"dagBerkson",
+ stem:"Hospital records are used to ask whether Diabetes causes Cholecystitis (the dashed arrow is the question). Only hospitalized patients are in the data.",
+ parts:[
+ {type:"mc",concept:"Naming the node",q:"On the path Diabetes → Hospitalized ← Cholecystitis, Hospitalized is a:",opts:["Collider","Confounder","Mediator","Instrument"],ans:[0],expl:"Two arrows point into it, so it is a collider on that path."},
+ {type:"tf",concept:"Conditioning on a collider",q:"True or false: Among hospitalized patients, Diabetes and Cholecystitis can look negatively associated even if neither causes the other.",opts:["True","False"],ans:[0],expl:"True. Conditioning on a collider induces dependence. A patient without diabetes needs some other reason to be in the hospital, so cholecystitis is more likely among them."},
+ {type:"mc",concept:"Fixing the design",q:"What is the best fix?",opts:["Use a sample that is not selected on hospitalization","Add Hospitalized as a covariate","Use a larger sample of hospital records","Switch to logistic regression"],ans:[0],expl:"The bias comes from selecting on the collider. More hospital data or a different model keeps the same selection; adding it as a covariate is the same conditioning."}
+ ]},
+{id:"g3", causal:true, ch:"ch6", title:"A randomized trial", fig:"dagRandom",
+ stem:"Treatment is assigned by a coin flip. Prior health affects the outcome but not who gets treated.",
+ parts:[
+ {type:"mc",concept:"What randomization does",q:"Why does no back-door path into Treatment exist here?",opts:["The coin flip is the only cause of Treatment","Prior health is unmeasured","The outcome is continuous","The sample is large"],ans:[0],expl:"Randomization means the only arrow into Treatment comes from the coin. Nothing else (including Prior health) can confound."},
+ {type:"tf",concept:"Unadjusted comparison",q:"True or false: The simple difference in mean outcomes between treated and untreated groups estimates the average treatment effect.",opts:["True","False"],ans:[0],expl:"True. With randomization, the association equals the causal effect, averaged over prior health."},
+ {type:"tf",concept:"Adding a precision covariate",q:"True or false: If Prior health is measured, adding it to the regression would bias the treatment coefficient.",opts:["True","False"],ans:[1],expl:"False. It is a pre-treatment cause of the outcome only, so adjusting keeps the estimate unbiased and usually shrinks its standard error."}
+ ]},
+{id:"g4", causal:true, ch:"dags", title:"Tutoring and test scores", fig:"dagSchool",
+ stem:"An education analyst wants the total effect of Tutoring on Test score using records from admitted and rejected applicants.",
+ parts:[
+ {type:"sata",concept:"Classifying nodes",q:"Select ALL correct statements.",opts:["Family income is a confounder","Study hours is a mediator","Admitted is a collider","Study hours is a confounder"],ans:[0,1,2],expl:"Income causes both tutoring and scores (confounder). Tutoring → Study hours → Score makes Study hours a mediator. Admitted has two arrows in (collider)."},
+ {type:"mc",concept:"Choosing the adjustment set",q:"Which regression gives the total effect of Tutoring?",opts:["Score ~ Tutoring + Income","Score ~ Tutoring + Income + Study hours","Score ~ Tutoring, using admitted students only","Score ~ Tutoring + Admitted"],ans:[0],expl:"Adjust for the confounder only. Adding the mediator gives a direct effect, not the total; using admitted students only or adding Admitted conditions on a collider."}
+ ]},
+{id:"g5", ch:"ch7", title:"Training vs test error", fig:"biasVar",
+ stem:"The plot shows two error curves as a model becomes more flexible.",
+ parts:[
+ {type:"mc",concept:"Which curve is which",q:"Which curve is the TEST (prediction) error?",opts:["B, the U-shaped curve","A, the steadily falling curve","Both are test error","Neither"],ans:[0],expl:"Training error (A) keeps falling as flexibility grows. Test error (B) falls while bias drops, then rises once variance dominates."},
+ {type:"mc",concept:"Reading the right side",q:"At the far right, why is B so far above A?",opts:["Overfitting: high variance","Underfitting: high bias","Irreducible error grew","Heteroskedasticity"],ans:[0],expl:"A very flexible model chases noise in the training data, which shows up as variance in new data."},
+ {type:"tf",concept:"Picking the model",q:"True or false: You should pick the model where curve A is lowest.",opts:["True","False"],ans:[1],expl:"False. Training error is optimistic and always favors the most complex model. Choose the minimum of the test error, estimated by cross-validation, AIC, or BIC."},
+ {type:"mc",concept:"Ridge on this axis",q:"In ridge regression, increasing λ moves you which way along the x-axis?",opts:["Left (less flexible)","Right (more flexible)","It does not move","Depends on the sign of β"],ans:[0],expl:"Larger λ shrinks coefficients more: bias goes up and variance goes down, which is less flexibility."}
+ ]},
+{id:"g6", ch:"ch5", title:"A fan-shaped residual plot", fig:"fan",
+ stem:"After fitting a linear regression, you plot the residuals against the fitted values.",
+ parts:[
+ {type:"mc",concept:"Diagnosing the pattern",q:"What does the pattern show?",opts:["Non-constant variance (heteroskedasticity)","A curved mean function","Outliers only","Perfect fit"],ans:[0],expl:"The spread grows with the fitted values in a fan or funnel shape, so the variance is not constant."},
+ {type:"tf",concept:"Consequence",q:"True or false: This problem makes the least-squares coefficient estimates biased.",opts:["True","False"],ans:[1],expl:"False. β̂ stays unbiased; it is the standard errors (and so the CIs and p-values) that are wrong."},
+ {type:"sata",concept:"Remedies",q:"Select ALL reasonable remedies.",opts:["Sandwich (robust) standard errors","Weighted least squares","Transform Y, for example log(Y)","Drop the observations with large fitted values"],ans:[0,1,2],expl:"Robust SEs fix inference, WLS reweights by variance, and a log transform often stabilizes variance. Dropping data just hides the issue."}
+ ]},
+{id:"g7", ch:"ch4", title:"A curved residual plot", fig:"curve",
+ stem:"Another model's residuals versus fitted values look like this.",
+ parts:[
+ {type:"mc",concept:"Diagnosing the pattern",q:"What is wrong?",opts:["The mean model is misspecified (nonlinearity)","Heteroskedasticity","Non-normal errors only","Nothing; residuals average zero"],ans:[0],expl:"A systematic U-shape means E(Y|X) is not linear in the way the model assumes."},
+ {type:"mc",concept:"Fix first",q:"What should you do first?",opts:["Fix the mean model: add a squared term, transform X, or use a smoother","Switch to sandwich standard errors","Remove the largest residuals","Increase the sample size"],ans:[0],expl:"A wrong mean model corrupts everything else, so it is fixed first. Robust SEs do not fix bias in the fitted curve."}
+ ]},
+{id:"g8", ch:"ch2", title:"Two bands around a line", fig:"bands",
+ stem:"Heating cost was regressed on floor area. Two 95% bands are drawn around the fitted line.",
+ parts:[
+ {type:"mc",concept:"CI vs PI",q:"The wide dashed OUTER band is the:",opts:["Prediction interval for a single new apartment","Confidence interval for the mean cost","Range of the data","±1 SE band"],ans:[0],expl:"The prediction interval adds the irreducible noise σ² of one new observation, so it is much wider."},
+ {type:"mc",concept:"Shape of the bands",q:"Why are the bands narrowest in the middle?",opts:["Uncertainty is smallest near the mean of X","There are more outliers at the ends","σ is larger at the ends","The line is curved"],ans:[0],expl:"The (x − x̄)² term makes the standard error grow as you move away from x̄. That is also why extrapolation is risky."},
+ {type:"tf",concept:"What happens as n grows",q:"True or false: With a huge sample, the inner band shrinks toward the line but the outer band does not.",opts:["True","False"],ans:[0],expl:"True. Estimation uncertainty goes to zero, but a new apartment still varies by about ±2σ around its mean."}
+ ]},
+{id:"g9", ch:"ch4", title:"One unusual point", fig:"influence",
+ stem:"Point P sits far to the right of the other observations. The solid line is fitted without P; the dashed line is fitted with it.",
+ parts:[
+ {type:"sata",concept:"Leverage, outlier, influence",q:"Select ALL that describe P.",opts:["Leverage point (unusual X)","Outlier (far from the trend)","Influential (changes the fit a lot)","None of these"],ans:[0,1,2],expl:"P has an extreme X, sits well below the trend, and removing it changes the line a lot, so it has a large Cook's distance."},
+ {type:"mc",concept:"What to do",q:"What is the appropriate handling?",opts:["Report results with and without P and investigate it","Silently delete P","Keep P and ignore the change","Add more points near X = 10 by imputation"],ans:[0],expl:"For an influential point, show both analyses, check whether it is an error, and restrict conclusions to the X range the data actually cover."}
+ ]}
+];
+
+/* --- read-the-code / read-the-output sets (interpret, don't write) --- */
+const CODE_SETS = [
+{id:"k1", ch:"ch2", title:"Cats: simple regression output",
+ code:`> regline = lm(Hwt ~ Bwt)
+> summary(regline)
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)  -0.3567     0.6923  -0.515    0.607
+Bwt           4.0341     0.2503  16.119   <2e-16 ***
+
+Residual standard error: 1.452 on 142 degrees of freedom
+Multiple R-squared: 0.6466,  Adjusted R-squared: 0.6441`,
+ stem:"Heart weight (g) is regressed on body weight (kg) for 144 cats.",
+ parts:[
+ {type:"mc",concept:"Interpreting the slope",q:"What does 4.0341 mean?",opts:["Each extra kg of body weight is associated with about 4.03 g higher mean heart weight","A cat's heart weighs 4.03 times its body weight","Body weight explains 4.03% of the variation","Heart weight rises 4.03 kg per g of body weight"],ans:[0],expl:"The slope is the change in the mean of Y per one-unit change in X, in Y's units."},
+ {type:"mc",concept:"The 2-SE rule",q:"Using the 2-SE rule, a 95% confidence interval for the slope is about:",opts:["3.53 to 4.53","3.78 to 4.28","2.66 to 5.41","−1.04 to 9.11"],ans:[0],expl:"4.03 ± 2 × 0.25 = 4.03 ± 0.50. It is far from 0, which matches the huge t value."},
+ {type:"mc",concept:"Residual standard error",q:"What does the residual standard error of 1.452 tell you?",opts:["Roughly 95% of cats' heart weights fall within about ±2.9 g of the fitted line","The slope's standard error is 1.452","The model is 1.452 times better than the null","1.452% of variance is unexplained"],ans:[0],expl:"σ̂ is the typical size of a residual. If the errors are roughly normal, about 95% of points lie within ±2σ̂ of the line."},
+ {type:"tf",concept:"R-squared",q:"True or false: R² = 0.6466 means about 65% of the variation in heart weight is explained by body weight.",opts:["True","False"],ans:[0],expl:"True. That is exactly what R² measures for this model."}
+ ]},
+{id:"k2", ch:"ch3", title:"SAT scores: multiple regression output",
+ code:`> regression.line = lm(sat ~ takers + income + years + public + expend + rank)
+> summary(regression.line)
+
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -94.6591   211.5096  -0.448 0.656731
+takers       -0.4801     0.6937  -0.692 0.492628
+income       -0.0082     0.1524  -0.054 0.957353
+years        22.6101     6.3146   3.581 0.000866 ***
+public       -0.4642     0.5791  -0.802 0.427249
+expend        2.2120     0.8460   2.615 0.012263 *
+rank          8.4762     2.1078   4.021 0.000230 ***
+
+Residual standard error: 26.34 on 43 degrees of freedom
+Multiple R-squared: 0.8787,  Adjusted R-squared: 0.8618`,
+ stem:"State average SAT score is regressed on six state characteristics.",
+ parts:[
+ {type:"sata",concept:"Reading significance",q:"Which predictors are significant at the 5% level? Select ALL.",opts:["years","expend","rank","takers","income"],ans:[0,1,2],expl:"Their p-values are below 0.05; equivalently their |t| values are above about 2."},
+ {type:"mc",concept:"Coefficient in multiple regression",q:"How do you interpret 2.212 for expend?",opts:["Holding the other five predictors fixed, a one-unit increase in expend is associated with about 2.2 points higher mean SAT","Raising spending causes SAT to rise 2.2 points","SAT rises 2.2 points per unit of expend, ignoring the other variables","expend explains 2.2% of the variation"],ans:[0],expl:"In multiple regression each coefficient is a partial association, holding the others fixed. Observational data cannot support the causal reading."},
+ {type:"tf",concept:"Insignificant ≠ irrelevant",q:"True or false: Because income's p-value is 0.96, income has no relationship with SAT.",opts:["True","False"],ans:[1],expl:"False. It adds little GIVEN the other predictors. It may correlate strongly with them (collinearity) and still relate to SAT on its own."}
+ ]},
+{id:"k3", ch:"ch10", title:"Arthritis: logistic regression output",
+ code:`> mylogit <- glm(response ~ Treatment + Sex + Age,
++                family = binomial, data = Arthritis)
+> summary(mylogit)
+                 Estimate Std. Error z value Pr(>|z|)
+(Intercept)      -3.01546    1.16777  -2.582  0.00982 **
+TreatmentTreated  1.75980    0.53650   3.280  0.00104 **
+SexMale          -1.48783    0.59477  -2.502  0.01237 *
+Age               0.04875    0.02066   2.359  0.01832 *
+> confint(mylogit)
+                       2.5 %      97.5 %
+TreatmentTreated  0.75080355  2.87506538`,
+ stem:"In a double-blind trial, response = 1 if the patient showed any improvement.",
+ parts:[
+ {type:"mc",concept:"What the code fits",q:"What does family = binomial tell R to fit?",opts:["A logistic regression for a 0/1 outcome","A linear regression with two predictors","A Poisson model for counts","A model with binomially distributed predictors"],ans:[0],expl:"The binomial family with its default logit link models the log-odds of a binary response."},
+ {type:"mc",concept:"Odds ratio",q:"How should you read the Treatment coefficient 1.76?",opts:["Treatment multiplies the odds of improvement by about e^1.76 ≈ 5.8","Treatment raises the probability of improvement by 1.76","Treatment raises the probability by 76%","Treated patients improve 1.76 times as often"],ans:[0],expl:"Logistic coefficients are changes in log-odds; exponentiate to get an odds ratio. It is not a change in probability."},
+ {type:"tf",concept:"CI on the log-odds scale",q:"True or false: Because the 95% CI for the Treatment coefficient (0.75 to 2.88) excludes 0, the odds-ratio CI (about 2.1 to 17.7) excludes 1.",opts:["True","False"],ans:[0],expl:"True. exp(0) = 1, so exponentiating the endpoints moves the comparison from 0 to 1."},
+ {type:"tf",concept:"Scope of inference",q:"True or false: Because this was a randomized double-blind trial, the treatment effect can be read causally.",opts:["True","False"],ans:[0],expl:"True. Randomization removes confounding of treatment. The Sex and Age coefficients are still only associations."}
+ ]},
+{id:"k4", ch:"ch2", title:"Cats: what does this band code draw?",
+ code:`d = qf(.95, 2, n-2)
+beta = regression.line$coeff
+xbar = mean(Bwt)
+ssx = sum( (Bwt-xbar)^2 )
+sigma.hat = sqrt(sum(r^2)/(n-2))
+stuff = sqrt(2*d)*sqrt( (1/n) + ((x-xbar)^2/ssx))*sigma.hat
+r.hat = beta[1] + beta[2]*x
+upper = r.hat + stuff
+lower = r.hat - stuff
+lines(x, upper, lty=2); lines(x, lower, lty=2)`,
+ stem:"This code from the Chapter 2 cats example adds two dashed curves to the scatterplot.",
+ parts:[
+ {type:"mc",concept:"Recognize the band",q:"What do the dashed curves show?",opts:["A confidence band for the regression line (the mean of Y)","A prediction band for individual cats","The residuals","A ±1 standard deviation band of the data"],ans:[0],expl:"The square root has 1/n + (x − x̄)²/SSx with no extra 1, so it is the uncertainty in the fitted line r(x), not in a new observation."},
+ {type:"mc",concept:"Changing it",q:"What change would make this a band for individual new cats?",opts:["Add 1 inside the square root: sqrt(1 + 1/n + (x−xbar)²/ssx)","Replace 0.95 with 0.99","Divide sigma.hat by 2","Delete the 1/n term"],ans:[0],expl:"The 1 adds σ² for the new observation's own noise, which turns it into a prediction-type band."},
+ {type:"tf",concept:"Shape",q:"True or false: The band from this code is narrowest at the average body weight.",opts:["True","False"],ans:[0],expl:"True. The (x − x̄)² term is zero at x̄ and grows on either side."}
+ ]},
+{id:"k5", ch:"ch10", title:"Poisson regression with an offset",
+ code:`> out = glm(deaths ~ smoke + age, offset = log(py), family = poisson)
+> summary(out)
+            Estimate Std. Error z value Pr(>|z|)
+smoke        0.3545     0.1074   3.302  0.00096 ***`,
+ stem:"deaths counts deaths in each group; py is the group's person-years of follow-up.",
+ parts:[
+ {type:"mc",concept:"Why an offset",q:"Why is offset = log(py) included?",opts:["To model the death RATE per person-year, since groups were followed for different amounts of time","To log-transform the response","To add person-years as a predictor with an estimated coefficient","To correct heteroskedasticity"],ans:[0],expl:"With a log link, log E(deaths) = log(py) + Xβ gives log(rate) = Xβ. The offset's coefficient is fixed at 1."},
+ {type:"mc",concept:"Rate ratio",q:"How do you read the smoke coefficient 0.3545?",opts:["Smokers' death rate is about e^0.35 ≈ 1.43 times non-smokers', holding age fixed","Smokers have 0.35 more deaths","Smoking raises deaths by 35 per 100","Smoking explains 35% of deaths"],ans:[0],expl:"Poisson coefficients are log rate ratios; exponentiate them."}
+ ]},
+{id:"k6", ch:"ch10", title:"Comparing models with cross-validation",
+ code:`> M1 <- glm(type ~ npreg + glu + bp + skin + bmi + age, family = binomial, data = Pima)
+> M2 <- glm(type ~ npreg + glu + bmi + age,             family = binomial, data = Pima)
+> M3 <- glm(type ~ 1,                                   family = binomial, data = Pima)
+> M4 <- glm(type ~ (npreg + glu + bp + skin + bmi + age)^2, family = binomial, data = Pima)
+> R1 <- cv.glm(data = Pima, cost = cost, M1)$delta[2]   # same for R2, R3, R4
+> c(R1 = R1, R2 = R2, R3 = R3, R4 = R4)`,
+ stem:"Four logistic models for diabetes are compared.",
+ parts:[
+ {type:"mc",concept:"What cv.glm returns",q:"What is R1?",opts:["A cross-validated estimate of M1's prediction error on new data","M1's training misclassification rate","M1's AIC","The p-value for M1 versus M3"],ans:[0],expl:"cv.glm refits the model with folds left out and scores predictions on the held-out data. You pick the model with the smallest value."},
+ {type:"mc",concept:"Reading the models",q:"Which statement about M3 and M4 is right?",opts:["M3 is intercept-only (high bias); M4 adds all two-way interactions (high variance risk)","M3 and M4 have the same predictors","M4 always predicts best because it is largest","M3 cannot be cross-validated"],ans:[0],expl:"They are the two ends of the bias-variance tradeoff. The biggest model usually fits training data best but can lose on CV error."},
+ {type:"tf",concept:"Training vs CV error",q:"True or false: M4 will fit the training data best (lowest deviance) but will not necessarily have the lowest CV error.",opts:["True","False"],ans:[0],expl:"True. Training error is optimistic and favors complexity; cross-validation measures generalization."}
+ ]},
+{id:"k7", ch:"ch7", title:"Stepwise selection",
+ code:`> out  = glm(chd ~ ., family = binomial, data = sa.data)
+> out2 = step(out)`,
+ stem:"A full logistic model for heart disease is fit, then step() is run.",
+ parts:[
+ {type:"mc",concept:"What step() does",q:"What does step(out) do?",opts:["Adds or drops one term at a time, keeping changes that lower AIC, until no step improves it","Fits every possible subset and returns the best","Shrinks coefficients toward zero","Removes all predictors with p > 0.05 at once"],ans:[0],expl:"It is a greedy search guided by AIC, so it can stop at a local optimum rather than the best model."},
+ {type:"tf",concept:"Interpreting the result",q:"True or false: The predictors that step() keeps are the true causes of heart disease.",opts:["True","False"],ans:[1],expl:"False. Selection targets prediction (AIC), not causation, and p-values after selection are too optimistic."}
+ ]},
+{id:"k8", ch:"ch11", title:"Loess smoothing",
+ code:`> plot(x, y)
+> out = loess(y ~ x, span = .25, degree = 0)`,
+ stem:"A nonparametric smoother is fit to a scatterplot.",
+ parts:[
+ {type:"mc",concept:"Effect of the span",q:"Compared with span = 0.75, span = 0.25 gives a curve that is:",opts:["Wigglier: lower bias, higher variance","Smoother: higher bias, lower variance","Identical","Always a straight line"],ans:[0],expl:"The span is the fraction of data used in each local fit. A smaller span is more local and more flexible."},
+ {type:"mc",concept:"Choosing the span",q:"How should the span be chosen?",opts:["Cross-validation (or a similar risk estimate)","The span that minimizes training error","Always 0.5","The smallest possible span"],ans:[0],expl:"Training error is minimized by the wiggliest fit. Choose the span by estimated prediction risk, the bias-variance balance again."}
+ ]}
+];
+
+/* --- light-coverage pool for Chapters 12 and 13 (one question per simulation) --- */
+const LIGHT_POOL = [
+{id:"l1",type:"mc",ch:"ch12",concept:"Reading a GAM formula",
+ code:`> fit <- gam(y ~ x1 + lo(x2, span = 0.5, degree = 1), data = dat)`,
+ q:"What model does this code fit?",opts:["Additive: linear in x1, a smooth (loess) function of x2","A linear model with an x1·x2 interaction","A logistic regression","A fully nonparametric surface in (x1, x2)"],ans:[0],
+ expl:"A GAM adds separate functions of each predictor. Here x1 enters linearly and x2 through a local-linear smoother, which avoids the curse of dimensionality of a full 2-D smoother."},
+{id:"l2",type:"mc",ch:"ch13",concept:"Reading quantile regression code",
+ code:`> qr_model <- rq(mpg ~ wt, data = mtcars, tau = 0.5)`,
+ q:"What does tau = 0.5 mean here?",opts:["It models the conditional MEDIAN of mpg given weight","It uses half of the data","It sets a 50% confidence level","It shrinks the slope by half"],ans:[0],
+ expl:"rq fits quantile regression; tau is the quantile. tau = 0.5 is median regression, which is robust to outliers in Y."},
+{id:"l3",type:"tf",ch:"ch12",concept:"Curse of dimensionality",q:"True or false: Fully nonparametric smoothing in many dimensions needs far more data, which is why GAMs assume an additive structure.",opts:["True","False"],ans:[0],
+ expl:"True. Neighborhoods become empty as the dimension grows; additivity reduces the problem to several 1-D smooths."},
+{id:"l4",type:"mc",ch:"ch13",concept:"Bootstrap",q:"The bootstrap is mainly used to:",opts:["Estimate the sampling variability (SEs, CIs) of an estimator when formulas are hard","Increase the sample size for fitting","Remove outliers","Choose the number of predictors"],ans:[0],
+ expl:"Resampling the data (or the coefficients) mimics repeated sampling, giving SEs and percentile intervals."}
+];
+
+/* --- fast true/false: walking-around knowledge --- */
+const TF_POOL = [
+["core","Bias-variance","Adding more predictors always lowers training error (or keeps it the same).",0,"True. Least squares on a bigger model can always reproduce the smaller fit, so training RSS never goes up."],
+["core","Bias-variance","Adding more predictors always lowers test (prediction) error.",1,"False. Past a point, added variance outweighs the drop in bias, so test error rises."],
+["core","Bias-variance","Expected prediction error = irreducible error + bias² + variance.",0,"True. This is the bias-variance decomposition."],
+["core","Bias-variance","A biased estimator can have a smaller mean squared error than an unbiased one.",0,"True. MSE = bias² + variance; a little bias can buy a big variance reduction (shrinkage, ridge)."],
+["core","Bias-variance","Increasing λ in ridge regression decreases bias.",1,"False. Larger λ shrinks more, so bias increases and variance decreases."],
+["core","Bias-variance","A smoother with a very small span (bandwidth) has low bias and high variance.",0,"True. It follows the local data closely, noise included."],
+["core","Bias-variance","Irreducible error can be removed with a flexible enough model.",1,"False. σ² is noise in Y itself; no model removes it."],
+["core","Bias-variance","Training error is an optimistic (too low) estimate of prediction error.",0,"True. The model was chosen to fit those same data."],
+["core","CI and 2 SE","An approximate 95% confidence interval is the estimate ± 2 standard errors.",0,"True. The exact multiplier is 1.96 for large n (or a t quantile)."],
+["core","CI and 2 SE","If a 95% CI for β excludes 0, the two-sided test of β = 0 rejects at the 5% level.",0,"True. CIs and two-sided tests are two views of the same calculation."],
+["core","CI and 2 SE","A 95% CI means there is a 95% probability that the true β lies in this particular interval.",1,"False. 95% of intervals built this way cover β; this one either does or does not."],
+["core","CI and 2 SE","To halve the width of a confidence interval you need about four times the sample size.",0,"True. SE shrinks like 1/√n."],
+["core","CI and 2 SE","A t value of 1.2 is strong evidence that the coefficient is nonzero.",1,"False. |t| needs to be above about 2 for significance at roughly 5%."],
+["core","CI and 2 SE","A prediction interval for a new observation is wider than the confidence interval for the mean at the same x.",0,"True. It adds the new observation's own noise σ²."],
+["core","CI and 2 SE","As n grows, a prediction interval shrinks to zero width.",1,"False. It shrinks to about ±2σ, the irreducible noise."],
+["core","CI and 2 SE","About 95% of observations should fall within ±2 residual standard errors of the fitted line if the errors are roughly normal.",0,"True. The residual standard error is σ̂."],
+["core","CI and 2 SE","Confidence bands for a regression line are narrowest at the mean of X.",0,"True. The (x − x̄)² term is zero there."],
+["core","Causation","Including a confounder in the regression helps remove bias in the causal estimate.",0,"True. It blocks the back-door path."],
+["core","Causation","Conditioning on a collider can create an association between two independent variables.",0,"True. This is Berkson's paradox."],
+["core","Causation","To estimate the total effect of A on Y, you should adjust for mediators between them.",1,"False. Adjusting for a mediator removes part of the effect you want."],
+["core","Causation","In a randomized experiment, the simple difference in means estimates the causal effect.",0,"True. Randomization removes confounding."],
+["core","Causation","A strong association in observational data proves causation if the p-value is tiny.",1,"False. Unmeasured confounding can produce any p-value."],
+["ch2","Extrapolation","Predictions far outside the observed X range are risky even if the model fits well inside it.",0,"True. The data say nothing about the relationship out there."],
+["ch2","Assumptions","Least-squares estimates require normally distributed errors to be unbiased.",1,"False. Unbiasedness needs a correct mean model; normality matters for exact small-sample intervals and for prediction intervals."],
+["ch3","R-squared","R² can never decrease when a predictor is added.",0,"True. That is why adjusted R², AIC, BIC, or CV are used to compare models."],
+["ch3","Interpretation","In multiple regression, a coefficient is the change in mean Y per unit X, holding the other predictors fixed.",0,"True. It is a partial (adjusted) association."],
+["ch3","Interpretation","A non-significant coefficient means the variable is unrelated to Y.",1,"False. It adds little given the other predictors in the model."],
+["preds","Dummies","A categorical predictor with k levels is coded with k − 1 dummy variables.",0,"True. One level is the baseline that the others are compared with."],
+["ch4","Diagnostics","A U-shaped pattern in residuals vs fitted values suggests the mean model is wrong.",0,"True. Add curvature or transform before anything else."],
+["ch4","Diagnostics","A point must be both a leverage point and an outlier to be influential.",1,"False. Either can be influential on its own; Cook's distance decides."],
+["ch5","Heteroskedasticity","Heteroskedasticity makes the least-squares coefficients biased.",1,"False. It makes the standard errors wrong; the coefficients stay unbiased."],
+["ch5","Heteroskedasticity","Sandwich (robust) standard errors fix inference under heteroskedasticity.",0,"True. They do not change β̂, only its SE."],
+["ch7","Model selection","BIC penalizes model size more heavily than AIC once n is at least 8.",0,"True. The penalty is log(n) per parameter versus 2."],
+["ch7","Model selection","Stepwise selection is guaranteed to find the best possible subset.",1,"False. It is greedy and can stop at a local optimum."],
+["ch8","PCR","Principal component regression picks components using Y.",1,"False. Components come from X alone, so the top components may not predict Y well."],
+["ch9","Lasso","The lasso can set some coefficients exactly to zero; ridge cannot.",0,"True. The lasso's diamond-shaped constraint has corners on the axes."],
+["ch9","Shrinkage","Predictors should be standardized before ridge or lasso.",0,"True. The penalty depends on the scale of each coefficient."],
+["ch10","Logistic","In logistic regression, exp(β) is an odds ratio.",0,"True. β is the change in log-odds per unit X."],
+["ch10","Logistic","In logistic regression, β is the change in the probability of Y = 1 per unit X.",1,"False. It is the change in log-odds; the change in probability depends on where you start."],
+["ch10","Poisson","An offset of log(exposure) in a Poisson model turns it into a model for rates.",0,"True. The offset's coefficient is fixed at 1."],
+["ch10","Deviance","For nested GLMs, the drop in deviance is used like an F test to compare models.",0,"True. It is compared with a chi-square distribution."]
+].map((t,i)=>({id:"tf"+String(i+1).padStart(2,"0"),type:"tf",ch:t[0],concept:t[1],q:"True or false: "+t[2],opts:["True","False"],ans:[t[3]],expl:t[4]}));
+
+/* --- never-forget core questions (mc / sata / short) --- */
+const CORE_QS = [
+{id:"cq01",type:"mc",ch:"core",concept:"Bias-variance",q:"A model has very low training error but much higher error on new data. The most likely explanation is:",opts:["Overfitting: variance is high","Underfitting: bias is high","Irreducible error is high","Heteroskedasticity"],ans:[0],expl:"A big gap between training and test error is the signature of a too-flexible model."},
+{id:"cq02",type:"mc",ch:"core",concept:"Bias-variance",q:"Both training and test error are high and close together. What is most likely?",opts:["Underfitting: the model is too simple (high bias)","Overfitting","The test set is too small","Perfect fit"],ans:[0],expl:"When even the training fit is poor, the model cannot capture the structure: high bias."},
+{id:"cq03",type:"sata",ch:"core",concept:"Bias-variance",q:"Each of these is a 'flexibility knob'. Select ALL changes that INCREASE variance.",opts:["Adding more predictors","Decreasing λ in ridge or lasso","Decreasing the span of a loess smoother","Using fewer principal components in PCR"],ans:[0,1,2],expl:"More predictors, less shrinkage, and a smaller span all increase flexibility. Fewer components reduce flexibility."},
+{id:"cq04",type:"mc",ch:"core",concept:"Bias-variance",q:"Why might ridge regression predict better than ordinary least squares?",opts:["It accepts a little bias for a large drop in variance","It is unbiased","It always selects the true predictors","It removes irreducible error"],ans:[0],expl:"That is the bias-variance tradeoff at work. With many or correlated predictors, OLS variance is huge."},
+{id:"cq05",type:"mc",ch:"core",concept:"CI and 2 SE",q:"A coefficient estimate is 3.0 with standard error 1.2. Without software, what do you conclude?",opts:["The approximate 95% CI is 0.6 to 5.4, which excludes 0, so it is significant at about 5%","The CI includes 0, so it is not significant","You cannot say anything without the p-value","The effect is 3.0 ± 1.2 with 95% confidence"],ans:[0],expl:"3.0 ± 2 × 1.2 = (0.6, 5.4). Equivalently t = 2.5 > 2."},
+{id:"cq06",type:"mc",ch:"core",concept:"CI and 2 SE",q:"Fitted value 50 for a new house, residual standard error σ̂ = 4, large n. An approximate 95% prediction interval for that one house is:",opts:["42 to 58","46 to 54","49 to 51","Cannot be computed"],ans:[0],expl:"With large n, the prediction SE is about σ̂, so 50 ± 2 × 4."},
+{id:"cq07",type:"mc",ch:"core",concept:"CI vs PI",q:"A manager asks for the average monthly sales across all stores with 2,000 sq ft. You give a:",opts:["Confidence interval for the mean response","Prediction interval","Range of the observed data","p-value"],ans:[0],expl:"The question is about a mean, not one store. Use a PI for a single new store."},
+{id:"cq08",type:"mc",ch:"core",concept:"CI and 2 SE",q:"Two studies estimate the same slope. Study B has 4 times as many observations as study A. Study B's CI is about:",opts:["Half as wide","A quarter as wide","The same width","Twice as wide"],ans:[0],expl:"SE ∝ 1/√n, and √4 = 2."},
+{id:"cq09",type:"mc",ch:"core",concept:"Association vs causation",q:"An observational study finds coffee drinkers live longer, after adjusting for age and sex. The right conclusion:",opts:["Coffee is associated with longer life after adjustment; causation is not established","Coffee causes longer life","There is no relationship","The adjustment proves causation"],ans:[0],expl:"Unmeasured confounders (income, health) may remain. Only randomization or strong design supports a causal claim."},
+{id:"cq10",type:"sata",ch:"core",concept:"Reading regression output",q:"In R's summary(lm(...)) output, select ALL true statements.",opts:["t value = Estimate / Std. Error","Residual standard error estimates σ","Pr(>|t|) tests whether that coefficient is zero given the others","Multiple R-squared accounts for the number of predictors"],ans:[0,1,2],expl:"Adjusted R-squared, not multiple R-squared, penalizes the number of predictors."},
+{id:"cq11",type:"mc",ch:"core",concept:"Logistic interpretation",q:"A logistic coefficient for 'smoker' is 0.69. Smokers have:",opts:["About twice the odds of the outcome (e^0.69 ≈ 2)","A 69% higher probability","0.69 more cases","Twice the probability"],ans:[0],expl:"exp(β) is an odds ratio; odds are not probabilities."},
+{id:"cq12",type:"mc",ch:"core",concept:"Model choice",q:"You must pick among several models for prediction. The most defensible criterion is:",opts:["Cross-validated prediction error (or AIC/BIC)","Highest R²","Most significant coefficients","Lowest training RSS"],ans:[0],expl:"R² and training RSS always favor bigger models. CV estimates performance on new data."},
+{id:"cq13",type:"mc",ch:"core",concept:"Diagnostics",q:"Which assumption matters MOST for a prediction interval but little for a CI on β with large n?",opts:["Normality of the errors","Linearity of the mean","Independence","Correct predictors"],ans:[0],expl:"The CLT rescues β̂ for large n. A PI describes one observation, so its shape depends on the error distribution."},
+{id:"cq14",type:"short",ch:"core",concept:"Main idea: bias-variance",q:"In two or three sentences, explain the bias-variance tradeoff and name one place it shows up in this course.",model:"Prediction error = irreducible noise + bias² + variance. Simple models miss structure (high bias) but are stable; flexible models fit the training data closely but vary a lot from sample to sample (high variance). So test error is U-shaped in flexibility. It appears in choosing the number of predictors (Ch 7), λ in ridge/lasso (Ch 9), the number of components in PCR (Ch 8), and the span of a smoother (Ch 11).",rubric:"Names both bias and variance and their direction with flexibility, says test error is minimized at a middle level, and gives one concrete knob."},
+{id:"cq15",type:"short",ch:"core",concept:"Main idea: CI vs PI",q:"A model will be used to give the price of ONE particular house. What result do you report and why?",model:"A point prediction with a PREDICTION interval, about Ŷ ± 2·se_pred, where se_pred includes σ̂ for the house's own noise. A confidence interval only covers the average price of all such houses and would be too narrow. Check that the house's X values are inside the data range to avoid extrapolation.",rubric:"Prediction interval (not CI), reason (one observation includes noise σ²), and the extrapolation check is a bonus."},
+{id:"cq16",type:"short",ch:"core",concept:"Main idea: confounding",q:"Explain in two sentences why we include confounders but not colliders in a regression for a causal effect.",model:"A confounder causes both the treatment and the outcome, opening a back-door path; adjusting for it blocks that path and removes bias. A collider is caused by both; adjusting for it (or selecting on it) opens a path and creates a spurious association.",rubric:"Correct arrow direction for each and the effect of conditioning (blocks vs opens a path)."}
+];
+
+/* --- extra flashcards: core ideas, reading code/output, reading graphs --- */
+const FINAL_CARDS = [
+{id:"k-core-1",ch:"core",d:"easy",p:"must",tag:"core",q:"Write the bias-variance decomposition of expected prediction error in words.",a:"Expected test error = irreducible noise (σ²) + bias² + variance. Only the last two depend on the model."},
+{id:"k-core-2",ch:"core",d:"easy",p:"must",tag:"core",q:"As a model gets more flexible, what happens to bias, variance, training error and test error?",a:"Bias falls, variance rises, training error keeps falling, and test error is U-shaped: it falls, then rises once variance dominates."},
+{id:"k-core-3",ch:"core",d:"medium",p:"must",tag:"core",q:"Name the 'flexibility knob' in Ch 7, 8, 9, 11 and 12.",a:"Ch 7: number of predictors. Ch 8: number of principal components. Ch 9: λ (larger λ = less flexible). Ch 11: span/bandwidth (smaller = more flexible). Ch 12: degrees of freedom of each smooth term."},
+{id:"k-core-4",ch:"core",d:"medium",p:"must",tag:"core",q:"Why can a biased estimator beat an unbiased one?",a:"MSE = bias² + variance. A small bias can buy a large drop in variance, as with shrinking Ȳ toward 0 in Ch 7 or with ridge regression in Ch 9."},
+{id:"k-core-5",ch:"core",d:"easy",p:"must",tag:"core",q:"Why is training error a bad guide for choosing a model?",a:"It is optimistic: the model was fit to those same points, so the most complex model always wins. Use cross-validation, AIC/BIC, or a held-out test set."},
+{id:"k-core-6",ch:"core",d:"easy",p:"must",tag:"core",q:"The 2-SE rule: what is a quick 95% confidence interval?",a:"Estimate ± 2 × SE (1.96 exactly for large n). If it excludes 0, the coefficient is significant at about 5%, which is the same as |t| > 2."},
+{id:"k-core-7",ch:"core",d:"medium",p:"must",tag:"core",q:"What does '95% confidence' actually mean?",a:"If we repeated the study many times, 95% of the intervals built this way would contain the true value. It is not a 95% probability that this particular interval contains it."},
+{id:"k-core-8",ch:"core",d:"easy",p:"must",tag:"core",q:"Confidence interval vs prediction interval: which question does each answer?",a:"CI: where is the MEAN response at this x? PI: where will ONE new observation fall? The PI adds σ², so it is wider and never shrinks to zero as n grows."},
+{id:"k-core-9",ch:"core",d:"easy",p:"must",tag:"core",q:"What does the residual standard error σ̂ let you say about the data?",a:"It is the typical distance of points from the line. If the errors are roughly normal, about 95% of points lie within ±2σ̂ of it, which is also the large-n prediction interval."},
+{id:"k-core-10",ch:"core",d:"medium",p:"must",tag:"core",q:"How does a CI's width depend on n, and where are regression bands narrowest?",a:"Width ∝ 1/√n, so 4× the data halves the width. Bands are narrowest at x̄ and widen with (x − x̄)²; far from the data is extrapolation."},
+{id:"k-core-11",ch:"core",d:"easy",p:"must",tag:"core",q:"Confounder, mediator, collider: which do you adjust for when estimating a total causal effect?",a:"Adjust for confounders (they cause both A and Y). Do not adjust for mediators (A → M → Y) or colliders (A → C ← Y)."},
+{id:"k-core-12",ch:"core",d:"easy",p:"must",tag:"core",q:"What does randomization buy you?",a:"It removes every arrow into the treatment except the coin, so there is no confounding and the difference in means is the causal effect."},
+{id:"k-core-13",ch:"core",d:"medium",p:"must",tag:"core",q:"Residual plot patterns: what does a curve mean, and what does a fan mean?",a:"A curve means the mean model is wrong (add curvature or transform); fix this first. A fan means heteroskedasticity: β̂ is still unbiased but the SEs are wrong, so use sandwich SEs or WLS, or transform Y."},
+{id:"k-core-14",ch:"core",d:"medium",p:"must",tag:"core",q:"How do you interpret coefficients in linear, logistic and Poisson regression?",a:"Linear: change in mean Y per unit X, holding the others fixed. Logistic: change in log-odds, so exp(β) is an odds ratio. Poisson: change in log mean/rate, so exp(β) is a rate ratio."},
+{id:"k-code-1",ch:"ch2",d:"easy",p:"must",tag:"code",code:"> summary(lm(Hwt ~ Bwt))",q:"Reading summary(lm()): what are Estimate, Std. Error, t value, Pr(>|t|), Residual standard error and R-squared?",a:"Estimate = β̂. Std. Error = its SE. t value = Estimate / SE. Pr(>|t|) = p-value for β = 0 given the other predictors. Residual standard error = σ̂. R-squared = share of variation in Y explained."},
+{id:"k-code-2",ch:"ch10",d:"easy",p:"must",tag:"code",code:"> glm(y ~ x1 + x2, family = binomial)\n> exp(coef(fit)); exp(confint(fit))",q:"What do these lines do?",a:"They fit a logistic regression for a 0/1 outcome, then exponentiate the coefficients and their CIs to get odds ratios with 95% intervals. Check whether each OR interval excludes 1."},
+{id:"k-code-3",ch:"ch10",d:"medium",p:"must",tag:"code",code:"> glm(deaths ~ smoke + age, offset = log(py), family = poisson)",q:"What is this model and why the offset?",a:"It is Poisson regression for counts. The offset log(person-years) makes it a model of the death RATE, and exp(β) is a rate ratio."},
+{id:"k-code-4",ch:"ch7",d:"easy",p:"must",tag:"code",code:"> out2 = step(out)",q:"What does step() do, and what's the catch?",a:"It adds or drops terms one at a time to lower AIC. It is greedy, the kept variables are not necessarily causal, and p-values after selection are too optimistic."},
+{id:"k-code-5",ch:"ch10",d:"medium",p:"must",tag:"code",code:"> cv.glm(data = Pima, cost = cost, M1)$delta[2]",q:"What number does this return, and how do you use it?",a:"It is a cross-validated estimate of M1's prediction error. Compute it for each candidate model and pick the smallest."},
+{id:"k-code-6",ch:"ch11",d:"easy",p:"must",tag:"code",code:"> loess(y ~ x, span = .25, degree = 0)",q:"What does span control?",a:"It is the fraction of data in each local fit. A smaller span gives a wigglier fit (low bias, high variance); a larger span is smoother. Choose it by cross-validation."},
+{id:"k-code-7",ch:"ch2",d:"medium",p:"must",tag:"code",code:"stuff = sqrt(2*d)*sqrt((1/n) + ((x-xbar)^2/ssx))*sigma.hat\nupper = r.hat + stuff",q:"Is this a confidence band or a prediction band? How can you tell?",a:"A confidence band for the line: the square root has no '1 +' term for a new observation's noise. Adding 1 inside the root would make it prediction-type."},
+{id:"k-code-8",ch:"ch4",d:"easy",p:"must",tag:"code",code:"> plot(fitted(fit), resid(fit))\n> qqnorm(resid(fit)); qqline(resid(fit))",q:"What is each plot checking?",a:"Residuals vs fitted checks the mean model (curve) and constant variance (fan). The QQ plot checks normality of the errors, which matters most for prediction intervals."},
+{id:"k-code-9",ch:"ch2",d:"medium",p:"must",tag:"code",code:"> predict(fit, newdata = data.frame(x = 30), interval = \"prediction\")",q:"What will this return, and how does interval = \"confidence\" differ?",a:"It returns the fitted value with a 95% prediction interval for one new observation at x = 30. 'confidence' gives the narrower interval for the mean response there."},
+{id:"k-graph-1",ch:"ch5",d:"easy",p:"must",tag:"graph",fig:"fan",q:"You see this residuals-vs-fitted plot. What does it mean and what do you do?",a:"Heteroskedasticity (variance grows with the mean). β̂ is still unbiased, but the SEs are wrong. Use sandwich SEs or WLS, or transform Y (for example log)."},
+{id:"k-graph-2",ch:"ch4",d:"easy",p:"must",tag:"graph",fig:"curve",q:"You see this residuals-vs-fitted plot. What does it mean and what do you do?",a:"The mean model is wrong (nonlinearity). Fix it first: add a squared term, transform X, or use a smoother."},
+{id:"k-graph-3",ch:"ch7",d:"easy",p:"must",tag:"graph",fig:"biasVar",q:"Which curve is training error and which is test error? Where is the best model?",a:"A (steadily falling) is training error; B (U-shaped) is test error. The best model is at the bottom of B. Right of it is overfitting, left of it underfitting."},
+{id:"k-graph-4",ch:"ch2",d:"easy",p:"must",tag:"graph",fig:"bands",q:"Which band is which, and why the shape?",a:"The inner band is the CI for the mean; the outer dashed band is the PI for one new observation. Both are narrowest at x̄ because of the (x − x̄)² term."},
+{id:"k-graph-5",ch:"dags",d:"medium",p:"must",tag:"graph",fig:"dagExercise",q:"To get the total effect of Exercise on Heart health, what do you adjust for?",a:"Age only. Age is a confounder; Blood pressure is a mediator (adjusting removes part of the effect); Hospital visit is a collider (adjusting creates bias)."},
+{id:"k-graph-6",ch:"dags",d:"medium",p:"must",tag:"graph",fig:"dagBerkson",q:"Why do hospital records show a negative association between these two diseases?",a:"Hospitalized is a collider. Selecting only hospital patients conditions on it, which induces a spurious association (Berkson's paradox)."},
+{id:"k-graph-7",ch:"ch4",d:"medium",p:"must",tag:"graph",fig:"influence",q:"Classify point P, and say how to handle it.",a:"P is a leverage point (extreme X), an outlier (off the trend), and influential (the line changes a lot, large Cook's distance). Report results with and without it and investigate it."}
+];
+
+NOTES.unshift({
+id:"core", title:"Core · Never-Forget Ideas", pdfs:["Chapter2.pdf","chapter7.pdf"],
+summary:"The walking-around knowledge the final is built on: the bias-variance tradeoff, confidence intervals and the 2-SE rule, CI vs PI, and causal basics.",
+html:`
+<h3>Bias-variance tradeoff</h3>
+<p>Expected prediction error = <b>irreducible noise σ²</b> + <b>bias²</b> + <b>variance</b>. Flexible models have low bias and high variance; simple models have high bias and low variance. <b>Training error</b> keeps falling as flexibility grows, but <b>test error is U-shaped</b>. A little bias can buy a big drop in variance, which is why shrinkage (ridge) can beat least squares.</p>
+<ul>
+<li><b>The knob in each chapter:</b> number of predictors (Ch 7), number of principal components (Ch 8), λ in ridge/lasso (Ch 9; bigger λ = less flexible), span/bandwidth (Ch 11; smaller = more flexible), df of smooth terms (Ch 12).</li>
+<li><b>Choose by estimated prediction error</b> (cross-validation, AIC, BIC), never by training error or R².</li>
+</ul>
+<h3>Confidence intervals and the 2-SE rule</h3>
+<ul>
+<li><b>Estimate ± 2 SE</b> is a quick 95% CI (1.96 exactly). If it excludes 0, the two-sided test rejects at about 5%, the same as |t| = |estimate/SE| &gt; 2.</li>
+<li><b>Meaning:</b> 95% of intervals built this way cover the true value. It is not a probability statement about this one interval.</li>
+<li><b>Width ∝ 1/√n:</b> four times the data halves the width.</li>
+<li><b>±2σ̂ around the line</b> holds about 95% of individual points (residual standard error = σ̂).</li>
+<li><b>CI vs PI:</b> CI for the mean response; PI for one new observation (adds σ², never shrinks to 0). Bands are narrowest at x̄ and widen away from it, so extrapolation is risky.</li>
+<li><b>GLMs:</b> build the CI on the coefficient scale, then exponentiate it; an odds-ratio or rate-ratio CI that excludes 1 is significant.</li>
+</ul>
+<h3>Causal basics</h3>
+<ul>
+<li><b>Confounder</b> (A ← C → Y): adjust for it. <b>Mediator</b> (A → M → Y): do not adjust for the total effect. <b>Collider</b> (A → C ← Y): never adjust or select on it.</li>
+<li><b>Randomization</b> removes confounding; observational associations need a causal argument.</li>
+</ul>
+<h3>Reading output and plots</h3>
+<ul>
+<li><b>summary(lm):</b> Estimate, Std. Error, t = Estimate/SE, p-value (given the other predictors), residual standard error = σ̂, R² vs adjusted R².</li>
+<li><b>Coefficients:</b> linear = change in mean Y holding the others fixed; logistic exp(β) = odds ratio; Poisson exp(β) = rate ratio.</li>
+<li><b>Residuals vs fitted:</b> curve = wrong mean model (fix first); fan = heteroskedasticity (β̂ unbiased, SEs wrong; use sandwich SEs/WLS).</li>
+</ul>
+<div class="callout good"><b>Light on the final</b> Chapters 12 and 13 together get about one question, so spend most of your time here and on Chapters 2–10.</div>
+`});
+const LIGHT_HTML = `<div class="callout warn"><b>Light on the final</b> Chapters 12 and 13 together are expected to get only about one question. Know the main idea and move on.</div>
+`;
+let FIG_CACHE;
+FIG_CACHE = {};
+function figHTML(name){ if(!name || !FIG[name]) return ""; return FIG_CACHE[name] || (FIG_CACHE[name] = FIG[name]()); }
+CARDS.forEach(c=>{ if(c.ch==="ch12"||c.ch==="ch13") c.p="nice"; });
+FINAL_CARDS.forEach(c=>CARDS.push(c));
+NOTES.forEach(n=>{ if(n.id==="ch12"||n.id==="ch13"){ n.summary = "Light on the final (one question for Ch 12–13 combined). " + n.summary; n.html = LIGHT_HTML + n.html; } });
+const LIGHT_CH = {ch12:1, ch13:1};
+
 /* ---------- state & persistence ---------- */
 const LS_KEY = "alm_study_v1";
 const DEFAULT_STATE = () => ({
@@ -1252,8 +1689,8 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 function shuffled(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const CH_LABEL = {}; NOTES.forEach(n=>CH_LABEL[n.id]=n.title.replace(/·.*/,"· ").trim());
 NOTES.forEach(n=>CH_LABEL[n.id]=n.title);
-const CH_SHORT = {ch1:"Ch 1",ch2:"Ch 2",ch3:"Ch 3",preds:"Predictors",ch4:"Ch 4",ch5:"Ch 5",ch6:"Ch 6",dags:"DAGs",ch7:"Ch 7",ch8:"Ch 8",ch9:"Ch 9",ch10:"Ch 10",ch11:"Ch 11",ch12:"Ch 12",ch13:"Ch 13"};
-const CH_ORDER = ["ch1","ch2","ch3","preds","ch4","ch5","ch6","dags","ch7","ch8","ch9","ch10","ch11","ch12","ch13"];
+const CH_SHORT = {core:"Core",ch1:"Ch 1",ch2:"Ch 2",ch3:"Ch 3",preds:"Predictors",ch4:"Ch 4",ch5:"Ch 5",ch6:"Ch 6",dags:"DAGs",ch7:"Ch 7",ch8:"Ch 8",ch9:"Ch 9",ch10:"Ch 10",ch11:"Ch 11",ch12:"Ch 12",ch13:"Ch 13"};
+const CH_ORDER = ["core","ch1","ch2","ch3","preds","ch4","ch5","ch6","dags","ch7","ch8","ch9","ch10","ch11","ch12","ch13"];
 const DIFF_LABEL = {easy:"Easy",medium:"Medium",hard:"Hard"};
 const PRI_LABEL = {must:"Priority / Must know",nice:"Nice to know"};
 function pctClass(p){ return p>=80?"good":(p>=55?"mid":"low"); }
@@ -1331,9 +1768,11 @@ function renderDashboard(m){
   const qs = el("div",{class:"card"});
   qs.append(el("h2",{},"Suggested session plan (80-minute exam prep)"));
   qs.append(el("div",{class:"note-body"},`<ul>
+  <li><b>Start with the Core · Never-Forget flashcards</b> (bias-variance, confidence intervals and the 2-SE rule, CI vs PI, causal basics).</li>
   <li><b>Short on time?</b> Filter flashcards to <i>Priority / Must know</i> and clear those first.</li>
   <li>Skim each chapter's notes, then immediately do its flashcards.</li>
-  <li>Take the three mock exams in <b>exam mode</b>, timed (~35–40 min each is generous; the real final is 80 min total).</li>
+  <li>Take the <b>Final Exam Simulation</b> under the 80-minute timer: 25 questions, some with parts, about 3 minutes each.</li>
+  <li>Warm up with the speed true/false, read-the-graph and read-the-code drills in Practice Exams.</li>
   <li>Run the General Knowledge exam repeatedly — it draws a fresh 30 questions each time from a ${BANK.length}-question bank.</li></ul>`));
   m.append(qs);
 }
@@ -1373,6 +1812,9 @@ function renderNotes(m, openCh){
 let cardSession = null;
 function cardFilterPass(c,f){
   if(f.ch!=="all" && c.ch!==f.ch) return false;
+  const fo = f.focus||"all";
+  if(fo==="final" && LIGHT_CH[c.ch]) return false;
+  if((fo==="core"||fo==="code"||fo==="graph") && c.tag!==fo) return false;
   if(f.d!=="all" && c.d!==f.d) return false;
   if(f.p!=="all" && c.p!==f.p) return false;
   const st = S.cards[c.id];
@@ -1385,10 +1827,12 @@ function renderCards(m, arg){
   m.append(el("h1",{},"Flashcards"));
   const ms = masteryStats();
   m.append(el("p",{class:"sub"},`${CARDS.length} cards across all chapters · ${ms.known} mastered · ${ms.struggling} struggling. Filters below; progress is saved automatically.`));
-  const f = (cardSession && cardSession.f) || {ch:(arg&&arg.ch)||"all", d:"all", p:"all", status:"all"};
+  const f = (cardSession && cardSession.f) || {ch:(arg&&arg.ch)||"all", d:"all", p:"all", status:"all", focus:"all"};
+  if(arg&&arg.focus) f.focus=arg.focus;
   if(arg&&arg.ch) f.ch=arg.ch;
   if(arg&&arg.status) f.status=arg.status;
   const bar = el("div",{class:"toolbar"});
+  bar.append(mkSelect([["all","All topics"],["final","Final focus (skip Ch 12–13)"],["core","Never-forget core"],["code","Read the code / output"],["graph","Read the graph"]], f.focus||"all", v=>{f.focus=v; startCards(f);}));
   bar.append(mkSelect([["all","All chapters"],...CH_ORDER.map(c=>[c,CH_SHORT[c]])], f.ch, v=>{f.ch=v; startCards(f);}));
   bar.append(mkSelect([["all","All difficulties"],["easy","Easy"],["medium","Medium"],["hard","Hard"]], f.d, v=>{f.d=v; startCards(f);}));
   bar.append(mkSelect([["all","Priority + Nice"],["must","Priority / Must know"],["nice","Nice to know"]], f.p, v=>{f.p=v; startCards(f);}));
@@ -1418,16 +1862,21 @@ function paintCard(){
   const chips = el("span",{});
   chips.append(el("span",{class:"chip "+c.d},DIFF_LABEL[c.d]));
   chips.append(el("span",{class:"chip"+(c.p==="must"?" pri":"")},c.p==="must"?"Must know":"Nice to know"));
+  if(LIGHT_CH[c.ch]) chips.append(el("span",{class:"chip"},"Light on final"));
   if(st.known) chips.append(el("span",{class:"chip easy"},"Mastered"));
   else if(st.miss>0) chips.append(el("span",{class:"chip hard"},"struggling"));
   meta.append(chips);
   card.append(meta);
   if(!cs.show){
     card.append(el("div",{class:"flash-q"},esc(c.q)));
+    if(c.code) card.append(el("pre",{class:"code"},esc(c.code)));
+    if(c.fig) card.append(el("div",{},figHTML(c.fig)));
     card.append(el("p",{class:"sub"},"Click to reveal the answer"));
     card.onclick = ()=>{ cs.show=true; paintCard(); };
   }else{
     card.append(el("div",{class:"flash-q",style:"font-size:15px;color:var(--muted);margin-bottom:10px"},esc(c.q)));
+    if(c.code) card.append(el("pre",{class:"code"},esc(c.code)));
+    if(c.fig) card.append(el("div",{},figHTML(c.fig)));
     card.append(el("div",{class:"flash-a"},esc(c.a)));
     card.append(el("p",{class:"sub"},"Click to flip back to the question"));
     card.onclick = ()=>{ cs.show=false; paintCard(); };
@@ -1460,20 +1909,40 @@ function mkSelect(opts, val, onchange){
 
 /* ---------- exam engine (shared by mocks & general) ---------- */
 let exam = null; // {examId,title,questions,mode,answers:{},shortSelf:{},submitted,cur}
-function startExam(examId, title, questions, mode){
-  exam = {examId, title, questions, mode, answers:{}, shortSelf:{}, submitted:false, cur:0};
-  nav(examId==="general"?"general":"exams", {running:true});
+function examHome(ex){ return (ex && ex.home) || (ex && ex.examId==="general" ? "general" : "exams"); }
+function startExam(examId, title, questions, mode, opts){
+  opts = opts||{};
+  exam = {examId, title, questions, mode, answers:{}, shortSelf:{}, submitted:false, cur:0,
+          home:opts.home, regen:opts.regen, limit:opts.limit||0, started:Date.now(), deadline:opts.limit?Date.now()+opts.limit*1000:0, items:opts.items||0};
+  nav(examHome(exam), {running:true});
 }
+function fmtClock(ms){ const t=Math.max(0,Math.round(ms/1000)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); }
+function timerText(ex){
+  const rem = ex.deadline - Date.now();
+  const left = ex.questions.filter(q=>!answered(q)).length;
+  const per = left ? fmtClock(rem/left) : "–";
+  return `<span>${fmtClock(rem)} left</span><span class="pace">${left} unanswered · about ${per} per remaining question</span>`;
+}
+setInterval(()=>{
+  if(!exam || exam.submitted || !exam.deadline) return;
+  const t = document.getElementById("examTimer");
+  const rem = exam.deadline - Date.now();
+  if(t){ t.innerHTML = timerText(exam); t.classList.toggle("low", rem < 5*60*1000); }
+  if(rem <= 0){ exam.timeUp = true; gradeExam(); }
+}, 1000);
 function answered(q){ const a=exam.answers[q.id]; if(q.type==="short") return !!(a&&a.trim()); return Array.isArray(a)&&a.length>0; }
 function renderExamRun(m){
   const ex = exam;
   m.append(el("h1",{},esc(ex.title)));
   const modeLabel = ex.mode==="study" ? "Study mode — answers reveal immediately" : "Exam mode — answers hidden until you submit";
-  m.append(el("p",{class:"sub"},`${ex.questions.length} questions · ${modeLabel}. Single-answer questions use round radio buttons; “select all that apply” use square checkboxes.`));
+  const qCount = ex.items ? `${ex.items} questions (${ex.questions.length} parts)` : `${ex.questions.length} questions`;
+  const timeLabel = ex.limit ? ` · ${Math.round(ex.limit/60)}-minute timer, auto-submits at 0:00` : "";
+  m.append(el("p",{class:"sub"},`${qCount} · ${modeLabel}${timeLabel}. Single-answer questions use round radio buttons; “select all that apply” use square checkboxes.`));
+  if(ex.deadline && !ex.submitted){ const t = el("div",{class:"exam-timer",id:"examTimer"},timerText(ex)); if(ex.deadline-Date.now() < 5*60*1000) t.classList.add("low"); m.append(t); }
   if(!ex.submitted){
     const navr = el("div",{class:"exam-nav"});
     ex.questions.forEach((q,i)=>{
-      const b = el("button",{}, String(i+1));
+      const b = el("button",{class:q._label?"lbl":""}, String(q._label||i+1));
       if(i===ex.cur) b.classList.add("cur");
       if(answered(q)) b.classList.add("done");
       b.onclick=()=>{ex.cur=i; repaint();};
@@ -1492,19 +1961,22 @@ function renderExamRun(m){
     sub.onclick=()=>{ if(unanswered && !confirm(`${unanswered} question(s) unanswered. Submit anyway?`)) return; gradeExam(); };
     tb.append(sub);
     const quit = el("button",{class:"btn subtle"},"Abandon");
-    quit.onclick=()=>{ if(confirm("Abandon this attempt? Nothing will be recorded.")){ exam=null; nav(ex.examId==="general"?"general":"exams"); } };
+    quit.onclick=()=>{ if(confirm("Abandon this attempt? Nothing will be recorded.")){ exam=null; nav(examHome(ex)); } };
     tb.append(quit);
     m.append(tb);
   } else {
     renderExamResults(m);
   }
-  function repaint(){ nav(ex.examId==="general"?"general":"exams",{running:true}); }
+  function repaint(){ nav(examHome(ex),{running:true}); }
 }
 function renderQuestion(q, idx, graded){
   const ex = exam;
   const block = el("div",{class:"q-block"});
   const typeLabel = {mc:"Multiple choice — one answer", sata:"Select ALL that apply", tf:"True / False", short:"Short answer"}[q.type];
-  block.append(el("div",{class:"q-head"},`<span>Q${idx+1} · ${esc(typeLabel)}</span><span>${esc(CH_SHORT[q.ch]||q.ch)} · ${esc(q.concept||"")}</span>`));
+  block.append(el("div",{class:"q-head"},`<span>Q${esc(q._label||idx+1)} · ${esc(typeLabel)}</span><span>${esc(CH_SHORT[q.ch]||q.ch)} · ${esc(q.concept||"")}</span>`));
+  if(q.stem) block.append(el("div",{class:"q-stem"},`${q.setTitle?`<span class="stem-title">${esc(q.setTitle)}${q._partOf?` · part ${esc(q._partOf)}`:""}</span>`:""}${esc(q.stem)}`));
+  if(q.fig) block.append(el("div",{},figHTML(q.fig)));
+  if(q.code) block.append(el("pre",{class:"code"},esc(q.code)));
   block.append(el("div",{class:"q-text"},esc(q.q)));
   const sel = ex.answers[q.id];
   if(q.type==="short"){
@@ -1552,7 +2024,7 @@ function renderQuestion(q, idx, graded){
       if(multi){ if(inp.checked) cur.push(o.i); else cur=cur.filter(x=>x!==o.i); }
       else cur=[o.i];
       ex.answers[q.id]=cur;
-      nav(ex.examId==="general"?"general":"exams",{running:true});
+      nav(examHome(ex),{running:true});
     };
     lab.append(inp, el("span",{},esc(o.t)));
     if(chosen && !graded) lab.classList.add("sel");
@@ -1567,7 +2039,7 @@ function renderQuestion(q, idx, graded){
   const revealed = graded || (ex.mode==="study" && ex._revealed && ex._revealed[q.id]);
   if(ex.mode==="study" && !graded && !revealed){
     const rb = el("button",{class:"btn ghost"},"Check answer");
-    rb.onclick=()=>{ ex._revealed=ex._revealed||{}; ex._revealed[q.id]=true; nav(ex.examId==="general"?"general":"exams",{running:true}); };
+    rb.onclick=()=>{ ex._revealed=ex._revealed||{}; ex._revealed[q.id]=true; nav(examHome(ex),{running:true}); };
     block.append(rb);
   }
   if(revealed){
@@ -1584,12 +2056,13 @@ function isChoiceCorrect(q){
 function gradeExam(){
   const ex = exam;
   ex.submitted = true;
+  ex.finished = ex.finished || Date.now();
   // auto-grade choices; shorts need self-grade
-  nav(ex.examId==="general"?"general":"exams",{running:true});
+  nav(examHome(ex),{running:true});
 }
 function finalizeSelfGrade(){
   // called whenever a short-answer self-grade changes post-submission; re-render results
-  nav(exam.examId==="general"?"general":"exams",{running:true});
+  nav(examHome(exam),{running:true});
   maybeRecordAttempt();
 }
 function examScore(){
@@ -1628,6 +2101,7 @@ function renderExamResults(m){
     sc.pendingShorts>0
       ? `Auto-graded so far: ${sc.right} / ${sc.total} (${pct}%). Self-grade the ${sc.pendingShorts} short-answer question(s) below to finalize.`
       : `Score: ${sc.right} / ${sc.total} (${pct}%)`);
+  if(ex.limit){ const used = Math.min(ex.limit*1000, (ex.finished||Date.now()) - ex.started); m.append(el("p",{class:"sub"},`${ex.timeUp?"Time ran out, so the exam was submitted automatically. ":""}Time used: ${fmtClock(used)} of ${Math.round(ex.limit/60)}:00.`)); }
   m.append(banner);
   if(sc.pendingShorts===0){
     maybeRecordAttempt();
@@ -1661,9 +2135,9 @@ function renderExamResults(m){
   }
   const tb = el("div",{class:"toolbar"});
   const retake = el("button",{class:"btn"},"Retake this exam");
-  retake.onclick=()=>{ if(ex.examId==="general") newGeneralExam(ex.mode); else { const me=MOCK_EXAMS.find(x=>x.id===ex.examId); startExam(me.id, me.title, me.questions, ex.mode); } };
+  retake.onclick=()=>{ if(ex.regen) ex.regen(); else if(ex.examId==="general") newGeneralExam(ex.mode); else { const me=MOCK_EXAMS.find(x=>x.id===ex.examId); startExam(me.id, me.title, me.questions, ex.mode); } };
   const back = el("button",{class:"btn ghost"},"Back to exam list");
-  back.onclick=()=>{ exam=null; nav(ex.examId==="general"?"general":"exams"); };
+  back.onclick=()=>{ exam=null; nav(examHome(ex)); };
   tb.append(retake,back);
   m.append(tb);
   m.append(el("h2",{},"Review — every question with explanation"));
@@ -1675,10 +2149,96 @@ function renderExamResults(m){
 }
 
 /* ---------- mock exams section ---------- */
+function prepQ(q, label, extra){
+  const c = Object.assign({}, q, extra||{});
+  if(label) c._label = label;
+  if(q.type!=="tf" && q.type!=="short" && q.opts && q.shuffleOpts!==false) c._opts = shuffled(q.opts.map((t,i)=>({t,i})));
+  return c;
+}
+function expandSet(set, num, maxParts){
+  const parts = maxParts ? set.parts.slice(0,maxParts) : set.parts;
+  return parts.map((p,k)=>{
+    const letter = "abcdefgh"[k];
+    return prepQ(p, num+letter, {id:set.id+"-"+letter, ch:p.ch||set.ch, stem:set.stem, fig:set.fig, code:set.code, setTitle:set.title, _partOf:letter});
+  });
+}
+function buildFinalSim(){
+  const items = [];
+  const causal = shuffled(GRAPH_SETS.filter(g=>g.causal));
+  const plots = shuffled(GRAPH_SETS.filter(g=>!g.causal));
+  items.push({set:causal[0]}, {set:plots[0]}, {set:plots[1]});
+  shuffled(CODE_SETS).slice(0,2).forEach(cs=>items.push({set:cs}));
+  items.push({q:shuffled(LIGHT_POOL)[0]});
+  shuffled(TF_POOL).slice(0,8).forEach(q=>items.push({q}));
+  shuffled(CORE_QS.filter(q=>q.type!=="short")).slice(0,8).forEach(q=>items.push({q}));
+  items.push({q:shuffled(CORE_QS.filter(q=>q.type==="short"))[0]});
+  shuffled(BANK.filter(q=>!LIGHT_CH[q.ch] && q.type!=="short")).slice(0,2).forEach(q=>items.push({q}));
+  const order = shuffled(items);
+  const qs = [];
+  order.forEach((it,i)=>{ const n=String(i+1); if(it.set) expandSet(it.set, n, 3).forEach(p=>qs.push(p)); else qs.push(prepQ(it.q, n)); });
+  return {qs, items:order.length};
+}
+const DRILLS = {
+  "final-sim": {title:"Final Exam Simulation", build:()=>buildFinalSim()},
+  "final-tf":  {title:"Speed True/False", build:()=>{ const qs=shuffled(TF_POOL).slice(0,20).map((q,i)=>prepQ(q,String(i+1))); return {qs}; }},
+  "final-graph": {title:"Read the Graph", build:()=>{ const qs=[]; shuffled(GRAPH_SETS).forEach((g,i)=>expandSet(g,String(i+1)).forEach(p=>qs.push(p))); return {qs, items:GRAPH_SETS.length}; }},
+  "final-code": {title:"Read the Code & Output", build:()=>{ const qs=[]; const sets=shuffled(CODE_SETS); sets.forEach((c,i)=>expandSet(c,String(i+1)).forEach(p=>qs.push(p))); LIGHT_POOL.filter(q=>q.code).forEach((q,j)=>qs.push(prepQ(q,String(sets.length+j+1)))); return {qs, items:sets.length+LIGHT_POOL.filter(q=>q.code).length}; }}
+};
+function startDrill(id, mode, limit){
+  const d = DRILLS[id]; const b = d.build();
+  startExam(id, d.title, b.qs, mode, {home:"exams", items:b.items, limit: mode==="exam" ? limit : 0, regen:()=>startDrill(id, mode, limit)});
+}
+function attemptChips(id){
+  const attempts = S.attempts.filter(a=>a.examId===id);
+  if(!attempts.length) return null;
+  const best = Math.max(...attempts.map(a=>a.pct)); const last = attempts[attempts.length-1];
+  return el("p",{},`<span class="chip ${best>=80?"easy":best>=55?"medium":"hard"}">best ${best}%</span> <span class="chip">last ${last.pct}%</span> <span class="chip">${attempts.length} attempt(s)</span>`);
+}
 function renderExams(m, arg){
   if(arg && arg.running && exam){ renderExamRun(m); return; }
   m.append(el("h1",{},"Practice Exams"));
-  m.append(el("p",{class:"sub"},"Three distinct mock exams with scenario prompts, select-all-that-apply, interpretation of output, and short “what result will you provide / high-level plan” answers. Exam mode hides answers until you submit; study mode reveals as you go."));
+  m.append(el("p",{class:"sub"},"Built around how the professor described the final. Start with the format guide, run the 80-minute simulation, and use the drills to get fast at true/false, graphs and code."));
+  const fmt = el("div",{class:"card"});
+  fmt.append(el("h2",{},"How the final works"));
+  fmt.append(el("div",{class:"note-body"},`<ul class="format-list">
+  <li><b>80 minutes, 25 questions</b>, and some questions have parts (a, b, c). You have to move fast: about 3 minutes per question.</li>
+  <li><b>Walking-around knowledge:</b> the ideas you should never forget, above all the <b>bias-variance tradeoff</b> and <b>confidence intervals and the 2σ (2-SE) rule</b>.</li>
+  <li><b>True/false questions.</b></li>
+  <li><b>Reading a graph</b> with several parts, including a <b>causal example</b> (a DAG).</li>
+  <li><b>A little code:</b> recognize code you have run many times and interpret what it does and what its output means. You will not write code.</li>
+  <li><b>Homework main ideas:</b> be able to say the concept behind each homework question.</li>
+  <li><b>Chapters 12 and 13:</b> only one question on these, and not much from Chapter 12.</li></ul>`));
+  const fb = el("div",{class:"toolbar"});
+  const cb = el("button",{class:"btn ghost"},"Never-forget flashcards"); cb.onclick=()=>{ cardSession=null; nav("cards",{focus:"core"}); };
+  const nb = el("button",{class:"btn ghost"},"Core notes"); nb.onclick=()=>nav("notes","core");
+  fb.append(cb, nb); fmt.append(fb);
+  m.append(fmt);
+  const sim = el("div",{class:"card"});
+  sim.append(el("h2",{},"Final Exam Simulation · 25 questions · 80 minutes"));
+  sim.append(el("p",{class:"sub"},"A fresh draw every time: 8 true/false, 3 multi-part graph questions (one is always a causal diagram), 2 read-the-code questions, 11 core-concept questions including one short answer, and 1 question from Ch 12–13. The timer shows your pace and submits automatically at 0:00."));
+  const sc = attemptChips("final-sim"); if(sc) sim.append(sc);
+  const st = el("div",{class:"toolbar"});
+  const s1 = el("button",{class:"btn"},"Start timed simulation (80 min)"); s1.onclick=()=>startDrill("final-sim","exam",80*60);
+  const s2 = el("button",{class:"btn ghost"},"Practice untimed (study mode)"); s2.onclick=()=>startDrill("final-sim","study");
+  st.append(s1,s2); sim.append(st);
+  m.append(sim);
+  const grid = el("div",{class:"drill-grid"});
+  [["final-tf","Speed True/False",`20 quick statements in 10 minutes, about 30 seconds each. Drawn from ${TF_POOL.length} walking-around facts.`,10*60],
+   ["final-graph","Read the Graph",`${GRAPH_SETS.length} graphs with several parts each: causal diagrams, residual plots, error curves, and CI vs PI bands.`,0],
+   ["final-code","Read the Code & Output",`${CODE_SETS.length+LIGHT_POOL.filter(q=>q.code).length} snippets from the course's own R examples. Say what the code does and what its output means.`,0]
+  ].forEach(([id,title,desc,limit])=>{
+    const c = el("div",{class:"card"});
+    c.append(el("h2",{},title)); c.append(el("p",{class:"sub"},desc));
+    const ac = attemptChips(id); if(ac) c.append(ac);
+    const tb = el("div",{class:"toolbar"});
+    if(limit){ const b1=el("button",{class:"btn"},"Start timed"); b1.onclick=()=>startDrill(id,"exam",limit); tb.append(b1); }
+    else { const b1=el("button",{class:"btn"},"Start (study mode)"); b1.onclick=()=>startDrill(id,"study"); tb.append(b1); }
+    const b2=el("button",{class:"btn ghost"},limit?"Untimed":"Exam mode"); b2.onclick=()=>startDrill(id, limit?"study":"exam"); tb.append(b2);
+    c.append(tb); grid.append(c);
+  });
+  m.append(grid);
+  m.append(el("h2",{},"Chapter mock exams"));
+  m.append(el("p",{class:"sub"},"Three fixed mock exams with scenario prompts, select-all-that-apply, interpretation of output, and short “what result will you provide” answers. Exam mode hides answers until you submit; study mode reveals as you go."));
   MOCK_EXAMS.forEach(me=>{
     const c = el("div",{class:"card"});
     c.append(el("h2",{},esc(me.title)));
@@ -1704,7 +2264,9 @@ function renderExams(m, arg){
 function sampleGeneral(){
   // Stratified-ish sample of 30: round-robin across chapters after shuffling within each.
   const byCh = {};
-  BANK.forEach(q=>{ (byCh[q.ch]=byCh[q.ch]||[]).push(q); });
+  const light = shuffled(BANK.filter(q=>LIGHT_CH[q.ch]));
+  BANK.forEach(q=>{ if(!LIGHT_CH[q.ch]) (byCh[q.ch]=byCh[q.ch]||[]).push(q); });
+  if(light.length) byCh._light = [light[0]];
   const pools = Object.keys(byCh).map(ch=>shuffled(byCh[ch]));
   const order = shuffled(pools);
   const picked = [];
