@@ -1,4 +1,4 @@
-# Applied Linear Models — Final Prep
+# Applied Linear Models: Final Prep
 
 An interactive study site for the Applied Linear Models final: concept reviews, flashcards, practice exams, and podcast episodes covering Chapters 1–13.
 
