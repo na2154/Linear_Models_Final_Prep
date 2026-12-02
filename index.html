@@ -155,6 +155,67 @@ pre.code{background:var(--chip);color:var(--ink);border:1.5px solid var(--line);
 .drill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
 .drill-grid .card{margin-bottom:0;display:flex;flex-direction:column}
 .drill-grid .card .toolbar{margin-top:auto}
+
+/* ---------- one-pager ---------- */
+.main.wide{max-width:1500px}
+.onepager,.op-zoom{font-family:"Times New Roman",Times,"Liberation Serif",serif}
+.onepager h1{font-family:inherit;margin-bottom:4px}
+.op-strip{margin:0 0 14px;color:var(--muted);font-size:15.5px}
+.op-strip b{color:var(--ink)}
+.op-grid{column-width:330px;column-gap:16px}
+.op-sec{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;box-sizing:border-box;background:var(--panel);border:2px solid var(--bd);border-radius:14px 5px 14px 5px;box-shadow:4px 4px 0 var(--gold-soft);padding:10px 12px 8px;margin:0 0 16px;cursor:zoom-in;font-size:14.5px;line-height:1.38;transition:transform .15s var(--bounce),box-shadow .15s}
+.op-sec:hover,.op-sec:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--gold);outline:none}
+.op-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.op-head h2{font-family:inherit;font-size:17px;margin:0;flex:1;line-height:1.2}
+.op-num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.op-tag{flex:none;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.op-zi{flex:none;width:17px;height:17px;color:var(--muted)}
+.op-body ul{margin:4px 0 6px;padding-left:18px}
+.op-body li{margin:2px 0}
+.op-body p{margin:5px 0}
+.op-f{font-weight:700;text-align:center;background:var(--accent-soft);border-radius:8px;padding:5px 8px;margin:6px 0;list-style:none}
+li.op-f{margin-left:-18px}
+.op-t{width:100%;border-collapse:collapse;margin:6px 0;font-size:.93em}
+.op-t th,.op-t td{border:1px solid var(--line);padding:3px 5px;text-align:left;vertical-align:top}
+.op-t th{background:var(--chip);font-weight:700}
+.onepager code,.op-zoom code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--chip);border-radius:4px;padding:0 3px;word-break:break-word}
+.onepager mark,.op-zoom mark{background:var(--gold-soft);color:var(--ink);font-weight:700;border-bottom:2px solid var(--gold);border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.op-zoom{position:fixed;inset:0;z-index:50;background:rgba(20,12,35,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
+.op-panel{background:var(--panel);color:var(--ink);border:2px solid var(--bd);border-radius:18px 6px 18px 6px;box-shadow:8px 8px 0 var(--gold);width:min(980px,100%);padding:16px 22px 20px;font-size:calc(21px * var(--opz,1));line-height:1.45}
+.op-panel .op-head{position:sticky;top:-16px;background:var(--panel);padding:8px 0;margin:-8px 0 6px;z-index:1;border-bottom:1px solid var(--line)}
+.op-panel .op-head h2{font-size:1.25em}
+.op-panel .op-num{width:30px;height:30px;font-size:17px}
+.op-ctl{display:flex;gap:6px;flex:none}
+.op-ctl button{font:15px/1 "Times New Roman",Times,serif;min-width:36px;height:34px;padding:0 10px;border:1.5px solid var(--bd);border-radius:10px 4px 10px 4px;background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--gold-soft)}
+.op-ctl button:hover{background:var(--chip)}
+.op-ctl svg{width:16px;height:16px;vertical-align:middle}
+.op-panel .op-body ul{padding-left:1.2em}
+@media (max-width:640px){ .op-panel{padding:12px 14px 16px;font-size:calc(17px * var(--opz,1))} .op-ctl button{min-width:32px;padding:0 7px} .op-panel .op-head{flex-wrap:wrap} }
+@media print{
+  .sidebar,.op-zoom{display:none!important}
+  .layout{display:block}
+  .main,.main.wide{max-width:none;padding:0}
+  .onepager h1::after{display:none}
+  @page{size:letter;margin:0.3in}
+  .onepager h1{font-size:13pt;margin:0}
+  .op-strip{font-size:7.5pt;margin:0 0 4px}
+  .op-grid{column-count:4;column-width:auto;column-gap:7px}
+  .op-sec{box-shadow:none;border-width:1px;border-radius:6px;font-size:6.9pt;line-height:1.22;padding:3px 5px;margin-bottom:5px}
+  .op-head{margin-bottom:1px;gap:4px}
+  .op-head h2{font-size:8.4pt}
+  .op-num{width:13px;height:13px;font-size:7pt}
+  .op-zi,.op-tag{display:none}
+  .op-body ul{margin:1px 0 2px;padding-left:11px}
+  .op-body li{margin:0}
+  .op-body p{margin:2px 0}
+  li.op-f{margin-left:-11px}
+  .op-f{padding:1px 4px;margin:2px 0}
+  .op-t{margin:2px 0}
+  .op-t th,.op-t td{padding:0 3px}
+  .op-t{table-layout:fixed}
+  .op-t th,.op-t td{overflow-wrap:anywhere;word-break:break-word}
+  .onepager mark{background:#fbeeb8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -1698,6 +1759,7 @@ function pctClass(p){ return p>=80?"good":(p>=55?"mid":"low"); }
 /* ---------- navigation ---------- */
 const SECTIONS = [
   {id:"dashboard", label:"Dashboard"},
+  {id:"onepager", label:"One-Pager"},
   {id:"notes", label:"Chapter Notes"},
   {id:"cards", label:"Flashcards"},
   {id:"exams", label:"Practice Exams"},
@@ -1708,8 +1770,10 @@ let currentSection = "dashboard";
 function nav(id, arg){
   currentSection = id;
   document.querySelectorAll(".nav-btn[data-sec]").forEach(b=>b.classList.toggle("active", b.dataset.sec===id));
+  opClose();
   const m = $("#main"); m.innerHTML = "";
-  ({dashboard:renderDashboard, notes:renderNotes, cards:renderCards, exams:renderExams,
+  m.classList.toggle("wide", id==="onepager");
+  ({dashboard:renderDashboard, onepager:renderOnePager, notes:renderNotes, cards:renderCards, exams:renderExams,
     general:renderGeneral, podcasts:renderPodcasts}[id])(m, arg);
   window.scrollTo(0,0);
 }
@@ -2364,6 +2428,275 @@ function renderPodcasts(m){
     return wrap;
   }
   function listOf(items){ const u=el("ul",{}); items.forEach(i=>u.append(el("li",{},esc(i)))); return u; }
+}
+
+/* ---------- exam one-pager ---------- */
+const ONEPAGER = [
+{id:"bv", title:"Bias-variance tradeoff", tag:"Never forget", html:`
+<div class="op-f"><mark>Expected test error = σ² (irreducible) + bias² + variance</mark></div>
+<ul>
+<li><mark>More flexible model ⇒ lower bias, higher variance.</mark> Simpler model ⇒ higher bias, lower variance.</li>
+<li><mark>Training error always falls</mark> as flexibility grows; <mark>test error is U-shaped</mark>. The bottom of the U is the best model.</li>
+<li>Big gap test ≫ training = <b>overfitting</b> (variance). Both high = <b>underfitting</b> (bias).</li>
+<li><mark>A biased estimator can have lower MSE</mark> (MSE = bias² + variance): shrinkage and ridge buy a big variance drop with a little bias.</li>
+<li>σ² never goes away, no matter the model or n.</li>
+</ul>
+<table class="op-t"><tr><th>Chapter</th><th>The flexibility knob</th><th>More flexible when</th></tr>
+<tr><td>7 Selection</td><td>number of predictors</td><td>more predictors</td></tr>
+<tr><td>8 PCR</td><td>number of components M</td><td>larger M</td></tr>
+<tr><td>9 Ridge/lasso</td><td>penalty λ</td><td><mark>smaller λ</mark></td></tr>
+<tr><td>11 Smoothing</td><td>bandwidth h / span</td><td><mark>smaller h or span</mark></td></tr>
+<tr><td>12 GAM</td><td>df of each smooth</td><td>larger df</td></tr></table>
+<p><mark>Choose the knob by cross-validation (or AIC/BIC), never by training error or R².</mark></p>`},
+
+{id:"ci", title:"Confidence intervals and the 2σ rule", tag:"Never forget", html:`
+<div class="op-f"><mark>95% CI ≈ estimate ± 2·SE</mark> (1.96 exactly)</div>
+<ul>
+<li><mark>CI excludes 0 ⇔ reject H₀: β = 0 at 5% ⇔ |t| = |estimate/SE| &gt; 2.</mark></li>
+<li>Meaning: <mark>95% of intervals built this way cover the true value.</mark> Not "95% chance β is in this interval".</li>
+<li><mark>Width ∝ 1/√n</mark>: 4× the data halves the width.</li>
+<li><mark>About 95% of points lie within ±2σ̂ of the line</mark> (σ̂ = residual standard error), if errors are roughly normal.</li>
+</ul>
+<table class="op-t"><tr><th></th><th>CI for the mean E(Y|x)</th><th>PI for one new Y</th></tr>
+<tr><td>SE</td><td>σ̂√(1/n + (x−x̄)²/SSx)</td><td>σ̂√(<mark>1 +</mark> 1/n + (x−x̄)²/SSx)</td></tr>
+<tr><td>As n→∞</td><td>shrinks to 0</td><td><mark>never below ±2σ</mark></td></tr>
+<tr><td>Use for</td><td>average of all units at x</td><td><mark>one particular unit</mark></td></tr></table>
+<ul>
+<li>Both bands are <mark>narrowest at x̄</mark> and widen away from it, so <b>extrapolation</b> is risky.</li>
+<li>"State the value for this one apartment" ⇒ point prediction <mark>plus a prediction interval</mark>, and check x is inside the data range.</li>
+<li>GLMs: CI on the β scale, then <mark>exponentiate the endpoints</mark>; an odds-ratio or rate-ratio CI is significant if it <mark>excludes 1</mark>.</li>
+</ul>`},
+
+{id:"basics", title:"Regression basics (Ch 1–2)", tag:"Ch 1–2", html:`
+<ul>
+<li>Regression models the <mark>mean E(Y|X)</mark>, the best predictor of Y. Groups with jumps in the mean = ANOVA (regression with factors).</li>
+<li>Five uses: understand relationships, test hypotheses, <b>control confounders</b>, find important variables, <b>predict</b>.</li>
+<li>Outcome type ⇒ model: continuous: linear; binary: <b>logistic</b>; count: <b>Poisson</b>; median/quantiles: <b>quantile</b>; unknown shape: <b>nonparametric</b>.</li>
+<li>Model: Y = β₀ + β₁X + ε, E(ε)=0, <mark>constant variance σ²</mark>, uncorrelated errors. Normality only for exact small-n inference and for PIs.</li>
+<li>Least squares minimizes <b>vertical</b> distances, so Y on X ≠ X on Y.</li>
+<li><mark>σ̂² = RSS/(n − 2)</mark> (n − p − 1 in general): divide by n minus the number of parameters.</li>
+<li><mark>R² = 1 − RSS/SS_total</mark> = share of variation fitted. High R² ≠ correct model ≠ causation (Anscombe: always plot).</li>
+<li>In SLR, F = t² for β₁.</li>
+</ul>
+<table class="op-t"><tr><th>Model</th><th>Interpretation of β₁</th></tr>
+<tr><td>Y ~ X</td><td>+1 unit X ⇒ <mark>+β₁ units</mark> in mean Y</td></tr>
+<tr><td>Y ~ log X</td><td>+1% X ⇒ <mark>+β₁/100 units</mark> in Y</td></tr>
+<tr><td>log Y ~ X</td><td>+1 unit X ⇒ <mark>≈ 100·β₁ %</mark> change in Y (exact (e^β₁ − 1)·100%)</td></tr>
+<tr><td>log Y ~ log X</td><td>+1% X ⇒ <mark>≈ β₁ %</mark> change in Y</td></tr></table>`},
+
+{id:"mlr", title:"Multiple regression and predictors (Ch 3)", tag:"Ch 3", html:`
+<ul>
+<li><mark>β_j = change in mean Y per unit X_j, holding the other predictors fixed.</mark></li>
+<li><mark>A t-test is conditional</mark>: "does X_j add anything given the others?" Not significant ≠ unrelated (collinearity hides it).</li>
+<li>β̂ = (XᵀX)⁻¹XᵀY, Ŷ = HY (H = hat matrix), V(β̂) = σ²(XᵀX)⁻¹.</li>
+<li><mark>Factor with k levels ⇒ k − 1 dummies</mark>; each = shift from the baseline. k dummies + intercept ⇒ XᵀX singular.</li>
+<li>Dummy only ⇒ parallel lines. <mark>Dummy × X interaction ⇒ different slopes.</mark></li>
+<li>Interaction X₁X₂: <mark>slope of X₂ = β₂ + β₃X₁</mark> (effect depends on the other variable).</li>
+<li><b>Partial F-test</b>: tests a set of coefficients at once (all k − 1 dummies of a factor). Global F: all slopes = 0. anova() is sequential, order matters.</li>
+<li><mark>R² never decreases</mark> when you add a predictor; use adjusted R², AIC, BIC, CV.</li>
+<li>Residuals as adjusted scores (SAT): rank states by residual = performance beyond what covariates predict.</li>
+</ul>`},
+
+{id:"diag", title:"Diagnostics (Ch 4)", tag:"Ch 4", html:`
+<p>Assumptions ranked by damage: <mark>1. mean model correct (fix first)</mark>, 2. constant variance, 3. independence, 4. normality (matters least, mostly for PIs and small n).</p>
+<table class="op-t"><tr><th>Residuals vs fitted shows</th><th>Means</th><th>Do</th></tr>
+<tr><td>random blob</td><td>fine</td><td>nothing</td></tr>
+<tr><td><mark>curve / U-shape</mark></td><td><mark>mean model wrong</mark></td><td>add X², transform X, smoother</td></tr>
+<tr><td><mark>fan / funnel</mark></td><td><mark>heteroskedasticity</mark></td><td>log Y, WLS, sandwich SEs</td></tr>
+<tr><td>bent QQ plot</td><td>non-normal errors</td><td>matters for PIs</td></tr></table>
+<ul>
+<li><mark>Leverage</mark> = unusual <b>X</b> (hat value h_ii). <mark>Outlier</mark> = off the trend in <b>Y</b> (studentized residual, Bonferroni α/2n). <mark>Influential</mark> = the fit changes when removed (<b>Cook's distance</b>, D ≥ 1 or far above the rest).</li>
+<li><mark>Influence does NOT need both leverage and outlier</mark>; either alone can be influential.</li>
+<li>Handling: influential ⇒ <mark>report with and without</mark>, investigate; never delete to rescue a bad model.</li>
+<li>Use standardized residuals for plots; raw residuals have unequal variance.</li>
+</ul>`},
+
+{id:"het", title:"Heteroskedasticity: sandwich and WLS (Ch 5)", tag:"Ch 5", html:`
+<ul>
+<li><mark>β̂ stays unbiased; the SEs (so CIs and p-values) are wrong.</mark></li>
+<li><b>Fix 1, sandwich (robust) SEs</b>: V(β̂) = (XᵀX)⁻¹ XᵀΣX (XᵀX)⁻¹ (bread, meat, bread). Robust to any variance pattern; noisier; <mark>cannot give a PI at a new x</mark>.</li>
+<li><b>Fix 2, weighted least squares</b>: minimize Σwᵢ(Yᵢ − xᵢᵀβ)², <mark>wᵢ ∝ 1/σᵢ²</mark>, so noisy points count less. More efficient, but needs a variance model.</li>
+<li>Weights from: known error, averages of nᵢ values (w = nᵢ), replicates, mean-variance relation (Poisson, binomial), or modeling squared residuals.</li>
+<li>Binomial proportions: V = p(1 − p)/m, always heteroskedastic.</li>
+</ul>`},
+
+{id:"causal", title:"Causal inference (Ch 6)", tag:"Ch 6", html:`
+<ul>
+<li><mark>Association</mark> = how things are when we observe. <mark>Causation</mark> = what happens if we intervene.</li>
+<li>Regression coefficient, read correctly: the expected difference between units that differ by 1 in X with the same other covariates (a prediction statement).</li>
+<li>Potential outcomes Y¹, Y⁰. We only see one: <mark>the fundamental problem of causal inference</mark> (missing data).</li>
+<li class="op-f"><mark>ATE = E(Y¹ − Y⁰)</mark></li>
+<li><mark>Randomization ⇒ A ⫫ Yᵃ ⇒ difference in means = ATE.</mark> (A ⫫ Y would mean the treatment does nothing.)</li>
+<li>Observational: need <mark>no unmeasured confounding</mark>, A ⫫ Yᵃ | X. Then the coefficient on A, adjusting for confounders, estimates the ATE.</li>
+<li>Scope: <mark>randomized ⇒ causal claims OK; observational ⇒ association only.</mark> Random sample ⇒ generalize to the population.</li>
+<li>NICU example: sicker babies go to high-tech units, so unadjusted comparisons are confounded by severity.</li>
+</ul>`},
+
+{id:"dags", title:"Causal diagrams (DAGs)", tag:"Graph questions", html:`
+<table class="op-t"><tr><th>Shape</th><th>Example</th><th>Left alone</th><th>Condition on the middle</th></tr>
+<tr><td>Chain (mediator)</td><td>A → M → Y</td><td>dependent</td><td>blocks the path</td></tr>
+<tr><td>Fork (confounder)</td><td>A ← C → Y</td><td>dependent (spurious)</td><td><mark>blocks it: adjust</mark></td></tr>
+<tr><td>Collider</td><td>A → C ← Y</td><td><mark>independent</mark></td><td><mark>creates dependence: never adjust</mark></td></tr></table>
+<ul>
+<li><mark>Confounder: include. Mediator: exclude for the total effect. Collider: never include or select on it.</mark></li>
+<li>A collider is defined <b>on a path</b>: two arrowheads meet at it.</li>
+<li><mark>Berkson's paradox</mark>: diabetes → hospitalized ← cholecystitis. Using only hospital records conditions on the collider and creates a fake (negative) association.</li>
+<li>A cause of Y only (no arrow into the treatment) is not a confounder; adjusting is fine and can shrink SEs.</li>
+<li>Randomizing A deletes every arrow into A.</li>
+</ul>`},
+
+{id:"sel", title:"Model selection (Ch 7)", tag:"Ch 7", html:`
+<ul>
+<li><mark>Training error is optimistic</mark>: E[test error] = E[training error] + (2/n)σ²(p + 1). The optimism grows with p and σ², shrinks with n.</li>
+<li><mark>K-fold CV (K = 5 or 10)</mark>: fit on K − 1 folds, test on the held-out fold, average. Most general.</li>
+<li>LOOCV shortcut for linear fits: (1/n)Σ[(Yᵢ − Ŷᵢ)/(1 − h_ii)]², one fit only.</li>
+<li>Mallows Cp = training MSE + (2/n)σ̂²(p + 1). <mark>AIC</mark> works for any likelihood (GLMs).</li>
+<li><mark>BIC penalty (log n) &gt; AIC penalty (2)</mark> when n ≥ 8 ⇒ smaller models; BIC is consistent, AIC/CV usually predict better.</li>
+<li><mark>Stepwise = automatic add/drop one variable at a time by AIC/BIC/Cp</mark>; greedy, can stop at a local optimum. Backward needs p &lt; n.</li>
+<li>Goal matters: prediction ⇒ select freely. Inference/causal ⇒ <mark>choose the model from subject knowledge, keep confounders</mark>; p-values after selection are too optimistic.</li>
+</ul>`},
+
+{id:"shrink", title:"PCR, ridge and lasso (Ch 8–9)", tag:"Ch 8–9", html:`
+<ul>
+<li><b>PCA</b>: standardize X; PC1 = linear combination with the most variance; later PCs uncorrelated, decreasing variance. Loadings = eigenvectors.</li>
+<li><b>PCR</b>: regress Y on the top M components. Fixes multicollinearity, but <mark>PCs are chosen from X only, ignoring Y</mark>, and coefficients lose meaning.</li>
+<li>Ancestry PCs as covariates in genetics = adjusting for a confounder.</li>
+</ul>
+<div class="op-f">Ridge: RSS + λΣβ² &nbsp;&nbsp; Lasso: RSS + λΣ|β|</div>
+<ul>
+<li><mark>As λ grows: bias² rises, variance falls, training RSS rises, test MSE is U-shaped.</mark> Only test error is U-shaped.</li>
+<li>λ = 0 ⇒ least squares; λ → ∞ ⇒ intercept-only. <mark>Choose λ by CV.</mark> <mark>Standardize X first.</mark> Both work when p &gt; n.</li>
+<li><mark>Lasso sets coefficients exactly to 0</mark> (diamond constraint has corners); ridge never does (disk).</li>
+<li>Methods that give a subset of predictors: <mark>lasso and stepwise</mark> (not ridge, not PCR).</li>
+</ul>`},
+
+{id:"glm", title:"Generalized linear models (Ch 10)", tag:"Ch 10", html:`
+<div class="op-f">g(E(Y|X)) = xᵀβ &nbsp; links: normal–identity, <mark>binary–logit</mark>, <mark>count–log</mark></div>
+<ul>
+<li><b>Logistic</b>: log[p/(1 − p)] = xᵀβ. <mark>β = change in log-odds; e^β = odds ratio.</mark> Not a change in probability. Near p = ½, +1 in X moves p by about β/4.</li>
+<li>Arthritis trial: β = 1.76 ⇒ odds × e^1.76 ≈ 5.8; randomized ⇒ causal.</li>
+<li><b>Poisson</b>: log E(Y) = xᵀβ + <mark>log(exposure) offset</mark> (coefficient fixed at 1) ⇒ models a <b>rate</b>; <mark>e^β = rate ratio</mark>.</li>
+<li>Fit by maximum likelihood (IRLS), no closed form. Variance is tied to the mean: binary p(1 − p), Poisson μ.</li>
+<li><mark>Deviance D = 2[ℓ(saturated) − ℓ(fitted)]</mark>: the GLM's RSS. <mark>For normal data D = RSS/σ², so RSS is a special case of deviance.</mark> Poisson D ≈ Σ(y − μ̂)²/μ̂ (variance-weighted).</li>
+<li><mark>Drop in deviance ~ χ² with df = number of extra parameters</mark> compares nested models (no σ² to estimate).</li>
+<li>Residual deviance ≫ df ⇒ lack of fit or <mark>overdispersion</mark> ⇒ quasi-binomial/quasi-Poisson (SE × √φ̂).</li>
+<li>Binary/count residual plots show stripes; use randomized quantile residuals.</li>
+</ul>`},
+
+{id:"np", title:"Nonparametric smoothing (Ch 11)", tag:"Ch 11", html:`
+<ul>
+<li>Y = r(X) + ε with r unknown. <mark>The bandwidth/span matters; the kernel shape barely does.</mark></li>
+<li><mark>Small h: wiggly, low bias, high variance. Large h: smooth, high bias, low variance.</mark> <mark>Choose by CV</mark> (training error always picks the wiggliest).</li>
+<li>Regressogram = bin averages (steps). Kernel = weighted moving average, has <mark>boundary bias</mark>; <mark>local linear fixes it</mark> (default).</li>
+<li>Regression splines: piecewise cubics at knots; natural splines linear past the ends; K knots ⇒ K + 4 df; just linear regression on a basis.</li>
+<li>Smoothing spline: RSS + λ∫(r″)². <mark>λ = 0 ⇒ interpolates; λ → ∞ ⇒ straight line.</mark></li>
+<li>R: loess(y ~ x, span = .25): small span = flexible.</li>
+</ul>`},
+
+{id:"light", title:"Ch 12–13 (only one question total)", tag:"Light", html:`
+<ul>
+<li><mark>Curse of dimensionality</mark>: full smoothing in d dimensions needs data growing exponentially in d.</li>
+<li><mark>Additive model / GAM</mark>: Y = β₀ + r₁(X₁) + … + r_d(X_d); one smooth per predictor, no interactions unless added. gam(y ~ x1 + lo(x2)) = x1 linear, x2 smooth. GLM + smooths = GAM.</li>
+<li><b>Nonlinear regression (nls)</b>: r known up to interpretable parameters; <mark>needs starting values</mark> (numerical fit, no closed form).</li>
+<li><b>Quantile regression</b>: rq(y ~ x, tau = 0.5) = <mark>median regression</mark>, uses check loss; robust; [q̂.1, q̂.9] is an 80% PI with no normality needed.</li>
+<li><b>Bootstrap</b>: resample (or draw β* ~ N(β̂, V̂)) to get SEs and percentile intervals when formulas are hard.</li>
+</ul>`},
+
+{id:"code", title:"Reading R code and output", tag:"Code", html:`
+<table class="op-t"><tr><th>You see</th><th>It means</th></tr>
+<tr><td><code>lm(y ~ x1 + x2)</code></td><td>linear regression</td></tr>
+<tr><td><code>Estimate</code></td><td>β̂ (holding others fixed)</td></tr>
+<tr><td><code>Std. Error</code>, <code>t value</code></td><td>SE; <mark>t = Estimate / SE</mark></td></tr>
+<tr><td><code>Pr(&gt;|t|)</code></td><td>p-value for β = 0 <mark>given the other predictors</mark></td></tr>
+<tr><td><code>Residual standard error</code></td><td><mark>σ̂</mark>; ±2σ̂ covers ~95% of points</td></tr>
+<tr><td><code>Multiple / Adjusted R-squared</code></td><td>fit; adjusted penalizes size</td></tr>
+<tr><td><code>F-statistic</code></td><td>all slopes = 0</td></tr>
+<tr><td><code>glm(..., family = binomial)</code></td><td>logistic; <mark>exp(coef) = odds ratios</mark></td></tr>
+<tr><td><code>glm(..., family = poisson, offset = log(py))</code></td><td>rate model; exp(coef) = rate ratios</td></tr>
+<tr><td><code>confint(fit)</code>, <code>exp(confint(fit))</code></td><td>95% CIs; on the OR scale check 1</td></tr>
+<tr><td><code>Null / Residual deviance</code></td><td>drop vs df ⇒ χ² test</td></tr>
+<tr><td><code>predict(..., interval = "prediction")</code></td><td>PI (wider) vs "confidence" CI</td></tr>
+<tr><td><code>sqrt(1/n + (x-xbar)^2/ssx)*sigma.hat</code></td><td>CI band (no "1 +") </td></tr>
+<tr><td><code>step(fit)</code></td><td>stepwise by AIC</td></tr>
+<tr><td><code>cv.glm(...)$delta</code></td><td>CV prediction error: pick the smallest</td></tr>
+<tr><td><code>loess(y ~ x, span = .25)</code></td><td>local smoother; span = flexibility</td></tr>
+<tr><td><code>plot(fitted, resid)</code>, <code>qqnorm</code></td><td>mean/variance check; normality check</td></tr></table>`},
+
+{id:"tf", title:"Fast true/false traps", tag:"True / false", html:`
+<table class="op-t"><tr><th>Statement</th><th></th></tr>
+<tr><td>More predictors always lower training error</td><td><mark>T</mark></td></tr>
+<tr><td>More predictors always lower test error</td><td><mark>F</mark></td></tr>
+<tr><td>Heteroskedasticity biases β̂</td><td><mark>F</mark> (SEs wrong)</td></tr>
+<tr><td>Least squares needs normal errors to be unbiased</td><td><mark>F</mark></td></tr>
+<tr><td>PI shrinks to 0 as n grows</td><td><mark>F</mark></td></tr>
+<tr><td>95% CI: 95% chance β is in this interval</td><td><mark>F</mark></td></tr>
+<tr><td>Insignificant ⇒ unrelated to Y</td><td><mark>F</mark> (given the others)</td></tr>
+<tr><td>Influential needs leverage AND outlier</td><td><mark>F</mark></td></tr>
+<tr><td>Adjust for a mediator for the total effect</td><td><mark>F</mark></td></tr>
+<tr><td>Conditioning on a collider can create association</td><td><mark>T</mark></td></tr>
+<tr><td>Randomized ⇒ difference in means is causal</td><td><mark>T</mark></td></tr>
+<tr><td>Tiny p-value in observational data proves causation</td><td><mark>F</mark></td></tr>
+<tr><td>Ridge λ↑ ⇒ bias ↓</td><td><mark>F</mark></td></tr>
+<tr><td>Lasso can zero out coefficients; ridge cannot</td><td><mark>T</mark></td></tr>
+<tr><td>Stepwise finds the best subset</td><td><mark>F</mark></td></tr>
+<tr><td>PCR uses Y to pick components</td><td><mark>F</mark></td></tr>
+<tr><td>Logistic β = change in probability</td><td><mark>F</mark> (log-odds)</td></tr>
+<tr><td>RSS is a special case of deviance</td><td><mark>T</mark></td></tr>
+<tr><td>R² can drop when you add a predictor</td><td><mark>F</mark></td></tr>
+<tr><td>k-level factor uses k − 1 dummies</td><td><mark>T</mark></td></tr></table>`}
+];
+
+const ZOOM_ICON = `<svg class="op-zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const X_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+function opHead(sec, i){ return `<span class="op-num">${i+1}</span><h2>${sec.title}</h2><span class="op-tag">${sec.tag}</span>`; }
+function renderOnePager(m){
+  const wrap = el("div",{class:"onepager"});
+  wrap.append(el("h1",{},"Exam One-Pager"));
+  wrap.append(el("p",{class:"op-strip"},"<b>80 minutes · 25 questions</b>, some with parts · true/false · graphs with parts, including a causal diagram · a little R code and output to interpret · <b>Ch 12–13: one question</b> · about 3 minutes per question"));
+  const grid = el("div",{class:"op-grid"});
+  ONEPAGER.forEach((sec,i)=>{
+    const c = el("section",{class:"op-sec",tabindex:"0",role:"button","aria-label":sec.title});
+    c.innerHTML = `<div class="op-head">${opHead(sec,i)}${ZOOM_ICON}</div><div class="op-body">${sec.html}</div>`;
+    c.onclick = ()=>opZoom(i);
+    c.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); opZoom(i); } };
+    grid.append(c);
+  });
+  wrap.append(grid);
+  m.append(wrap);
+}
+function opClose(){ const z=document.querySelector(".op-zoom"); if(z){ z.remove(); document.body.style.overflow=""; document.removeEventListener("keydown", opKeys); } }
+function opKeys(e){
+  const z = document.querySelector(".op-zoom"); if(!z) return;
+  const i = +z.dataset.i;
+  if(e.key==="Escape") opClose();
+  else if(e.key==="ArrowRight") opZoom((i+1)%ONEPAGER.length);
+  else if(e.key==="ArrowLeft") opZoom((i-1+ONEPAGER.length)%ONEPAGER.length);
+}
+function opZoom(i){
+  opClose();
+  const sec = ONEPAGER[i];
+  const z = el("div",{class:"op-zoom",role:"dialog","aria-modal":"true","aria-label":sec.title});
+  z.dataset.i = i;
+  const panel = el("div",{class:"op-panel"});
+  panel.style.setProperty("--opz", S.opZoom || 1);
+  const head = el("div",{class:"op-head"}, opHead(sec,i));
+  const ctl = el("div",{class:"op-ctl"});
+  const mk = (label, title, fn)=>{ const b=el("button",{type:"button",title,"aria-label":title},label); b.onclick=e=>{ e.stopPropagation(); fn(); }; ctl.append(b); return b; };
+  const setZ = d=>{ S.opZoom = Math.min(1.8, Math.max(0.8, Math.round(((S.opZoom||1)+d)*10)/10)); save(); panel.style.setProperty("--opz", S.opZoom); };
+  mk("A−","Smaller text",()=>setZ(-0.1));
+  mk("A+","Larger text",()=>setZ(0.1));
+  mk("‹","Previous section",()=>opZoom((i-1+ONEPAGER.length)%ONEPAGER.length));
+  mk("›","Next section",()=>opZoom((i+1)%ONEPAGER.length));
+  mk(X_ICON,"Close",opClose);
+  head.append(ctl);
+  panel.append(head, el("div",{class:"op-body"},sec.html));
+  panel.onclick = e=>e.stopPropagation();
+  z.onclick = opClose;
+  z.append(panel);
+  document.body.append(z);
+  document.body.style.overflow = "hidden";
+  document.addEventListener("keydown", opKeys);
+  panel.querySelector(".op-ctl button:last-child").focus({preventScroll:true});
 }
 
 /* ---------- boot ---------- */
